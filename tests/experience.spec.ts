@@ -95,23 +95,36 @@ test('all acts play through to the blessing and replay', async ({ page }, testIn
   expect(errors).toEqual([])
 })
 
-test('clicking the tree during the decoration makes a wish', async ({ page }) => {
+test('writes a wish, pauses while typing, and sends it to the stars', async ({ page }) => {
   const errors = collectPageErrors(page)
   await openExperience(page)
   await page.locator('.start-screen').click()
-  await page.evaluate(() => {
-    window.__CHRISTMAS_TREE__.setSpeed(1)
-    window.__CHRISTMAS_TREE__.seek(17.2)
-  })
+  await page.evaluate(() => window.__CHRISTMAS_TREE__.setSpeed(3))
 
-  await expect(page.locator('main')).toHaveAttribute('data-stage', 'DECORATION')
+  const main = page.locator('main')
+  await expect(main).toHaveAttribute('data-stage', 'DECORATION', {
+    timeout: 15_000,
+  })
   await page.locator('canvas').click({ position: { x: 640, y: 320 } })
 
-  const toast = page.locator('.wish-toast')
-  await expect(toast).toBeVisible()
-  await expect
-    .poll(async () => Number(await toast.evaluate((node) => getComputedStyle(node).opacity)))
-    .toBeGreaterThan(0.35)
+  const panel = page.locator('.wish-panel')
+  await expect(panel).toBeVisible()
+  await expect(main).toHaveAttribute('data-paused', 'true')
+
+  await panel.locator('input[type=text]').fill('小满')
+  await panel.locator('textarea').fill('愿我爱的人平安喜乐，岁岁常相见。')
+  await page.getByRole('button', { name: /寄给星星/ }).click()
+
+  await expect(panel).toHaveCount(0)
+  await expect(main).toHaveAttribute('data-paused', 'false')
+  await page.waitForTimeout(1_500)
+  const banner = page.locator('.wish-banner')
+  await expect(banner).toBeVisible()
+  await expect(banner).toContainText('小满 的愿望')
+  await expect(banner).toContainText('愿我爱的人平安喜乐，岁岁常相见。')
+  await expect(
+    page.getByRole('button', { name: /再写一个愿望/ }),
+  ).toBeVisible()
 
   expect(errors).toEqual([])
 })

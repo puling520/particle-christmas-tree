@@ -218,7 +218,11 @@ button {
   top: clamp(22px, 6vh, 52px);
   left: 50%;
   padding: 8px 18px;
-  color: rgba(211, 231, 255, 0.62);
+  border: 1px solid rgba(184, 218, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(6, 15, 32, 0.28);
+  color: rgba(211, 231, 255, 0.66);
+  font-family: inherit;
   font-size: clamp(0.56rem, 0.72vw, 0.68rem);
   font-weight: 300;
   letter-spacing: 0.22em;
@@ -228,6 +232,21 @@ button {
   visibility: hidden;
   transform: translateX(-50%);
   text-shadow: 0 0 14px rgba(109, 166, 255, 0.7);
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.wish-hint:hover,
+.wish-hint:focus-visible {
+  border-color: rgba(210, 233, 255, 0.38);
+  background: rgba(20, 40, 78, 0.38);
+  color: #f2f9ff;
+  outline: none;
 }
 
 .wish-hint-star {
@@ -237,27 +256,325 @@ button {
   text-indent: 0;
 }
 
-.wish-toast {
+/* -------------------------------------------------------------------------- */
+/* Wish constellation                                                         */
+/* -------------------------------------------------------------------------- */
+
+.wish-banner {
   position: absolute;
-  top: clamp(74px, 13vh, 128px);
-  left: 50%;
-  padding: 9px 20px;
-  border: 1px solid rgba(255, 213, 145, 0.24);
-  border-radius: 999px;
-  background: rgba(14, 15, 22, 0.26);
-  box-shadow:
-    0 0 24px rgba(255, 181, 80, 0.1),
-    inset 0 0 20px rgba(255, 211, 138, 0.04);
-  color: rgba(255, 235, 198, 0.9);
-  font-size: 0.68rem;
+  top: clamp(146px, 22vh, 220px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  width: min(82vw, 720px);
+  margin-inline: auto;
+  padding: 16px 24px 18px;
+  text-align: center;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(3, 10, 25, 0.58) 0%,
+    rgba(3, 10, 25, 0) 70%
+  );
+  filter: drop-shadow(0 0 22px rgba(89, 153, 255, 0.18));
+}
+
+.wish-banner-star {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(255, 214, 148, 0.86);
+  font-size: 0.78rem;
+  text-shadow:
+    0 0 10px rgba(255, 218, 155, 0.9),
+    0 0 28px rgba(255, 175, 75, 0.42);
+}
+
+.wish-banner-label {
+  margin: 0;
+  color: rgba(255, 225, 169, 0.88);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: clamp(0.7rem, 1vw, 0.88rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-shadow: 0 0 18px rgba(255, 193, 91, 0.32);
+}
+
+.wish-banner-text {
+  margin: 8px 0 0;
+  color: rgba(227, 242, 255, 0.92);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: clamp(0.86rem, 1.55vw, 1.2rem);
+  font-weight: 300;
+  line-height: 1.85;
+  letter-spacing: 0.12em;
+  text-wrap: balance;
+  text-shadow:
+    0 0 18px rgba(153, 204, 255, 0.58),
+    0 0 52px rgba(81, 145, 255, 0.22);
+}
+
+.wish-banner-note {
+  margin: 9px 0 0;
+  color: rgba(177, 207, 247, 0.42);
+  font-size: 0.55rem;
   font-weight: 300;
   letter-spacing: 0.24em;
   text-indent: 0.24em;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateX(-50%);
-  backdrop-filter: blur(8px);
+}
+
+.wish-banner-edit {
+  margin-top: 10px;
+  padding: 5px 12px;
+  border: 1px solid rgba(172, 208, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(7, 17, 36, 0.26);
+  color: rgba(190, 216, 248, 0.48);
+  font-family: inherit;
+  font-size: 0.53rem;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background 0.25s ease;
+}
+
+.wish-banner-edit:hover,
+.wish-banner-edit:focus-visible {
+  border-color: rgba(213, 235, 255, 0.36);
+  background: rgba(22, 45, 85, 0.38);
+  color: rgba(235, 247, 255, 0.86);
+  outline: none;
+}
+
+.wish-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  padding: 22px;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(7, 18, 40, 0.45), rgba(2, 5, 13, 0.78));
+  backdrop-filter: blur(5px);
+  pointer-events: auto;
+}
+
+.wish-panel {
+  position: relative;
+  width: min(92vw, 450px);
+  max-height: 88vh;
+  overflow: auto;
+  padding: clamp(24px, 4.5vh, 38px) clamp(22px, 4vw, 38px) 26px;
+  border: 1px solid rgba(183, 218, 255, 0.19);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(46, 99, 190, 0.18), transparent 50%),
+    linear-gradient(145deg, rgba(8, 20, 44, 0.96), rgba(3, 8, 20, 0.97));
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.55),
+    0 0 70px rgba(69, 136, 255, 0.12),
+    inset 0 0 50px rgba(89, 153, 255, 0.04);
+  color: #eaf5ff;
+  text-align: center;
+  animation: wish-panel-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wish-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(183, 218, 255, 0.13);
+  border-radius: 50%;
+  background: rgba(14, 31, 61, 0.38);
+  color: rgba(206, 229, 255, 0.58);
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background 0.25s ease;
+}
+
+.wish-close:hover,
+.wish-close:focus-visible {
+  border-color: rgba(213, 235, 255, 0.4);
+  background: rgba(35, 67, 121, 0.45);
+  color: #ffffff;
+  outline: none;
+}
+
+.wish-eyebrow {
+  margin: 0 0 14px;
+  color: rgba(164, 203, 255, 0.4);
+  font-size: 0.54rem;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+}
+
+.wish-title {
+  margin: 0;
+  color: #f2f9ff;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: clamp(1.05rem, 2.1vw, 1.4rem);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  text-shadow: 0 0 26px rgba(134, 186, 255, 0.38);
+}
+
+.wish-subtitle {
+  margin: 12px 0 22px;
+  color: rgba(188, 216, 255, 0.52);
+  font-size: 0.63rem;
+  font-weight: 300;
+  line-height: 1.8;
+  letter-spacing: 0.1em;
+}
+
+.wish-field {
+  display: block;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.wish-field > span {
+  display: block;
+  margin-bottom: 7px;
+  color: rgba(190, 220, 255, 0.55);
+  font-size: 0.58rem;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+}
+
+.wish-field input,
+.wish-field textarea {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid rgba(161, 203, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(2, 8, 20, 0.5);
+  color: #eff8ff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  outline: none;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.wish-field textarea {
+  min-height: 78px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.wish-field input::placeholder,
+.wish-field textarea::placeholder {
+  color: rgba(163, 195, 238, 0.3);
+}
+
+.wish-field input:focus,
+.wish-field textarea:focus {
+  border-color: rgba(141, 192, 255, 0.52);
+  background: rgba(6, 17, 39, 0.74);
+  box-shadow:
+    0 0 0 3px rgba(79, 145, 255, 0.1),
+    0 0 28px rgba(73, 137, 255, 0.1);
+}
+
+.wish-field small {
+  display: block;
+  margin-top: 5px;
+  color: rgba(165, 198, 240, 0.34);
+  font-size: 0.5rem;
+  font-weight: 300;
+  text-align: right;
+  letter-spacing: 0.08em;
+}
+
+.wish-privacy {
+  margin: 12px 0 0;
+  color: rgba(166, 198, 241, 0.34);
+  font-size: 0.53rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+}
+
+.wish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.wish-skip,
+.wish-submit {
+  min-width: 108px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-indent: 0.08em;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.wish-skip {
+  border: 1px solid rgba(167, 202, 248, 0.14);
+  background: transparent;
+  color: rgba(181, 208, 246, 0.48);
+}
+
+.wish-skip:hover,
+.wish-skip:focus-visible {
+  border-color: rgba(195, 221, 255, 0.32);
+  color: rgba(226, 240, 255, 0.8);
+  outline: none;
+}
+
+.wish-submit {
+  border: 1px solid rgba(255, 215, 146, 0.32);
+  background:
+    linear-gradient(135deg, rgba(255, 213, 138, 0.18), rgba(108, 165, 255, 0.14));
+  color: rgba(255, 240, 209, 0.94);
+  box-shadow: 0 0 24px rgba(255, 187, 75, 0.08);
+}
+
+.wish-submit span {
+  margin-left: 4px;
+  color: #ffe5af;
+}
+
+.wish-submit:hover,
+.wish-submit:focus-visible {
+  border-color: rgba(255, 225, 170, 0.62);
+  background:
+    linear-gradient(135deg, rgba(255, 213, 138, 0.3), rgba(108, 165, 255, 0.2));
+  box-shadow: 0 0 30px rgba(255, 187, 75, 0.17);
+  outline: none;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -690,8 +1007,54 @@ button {
   }
 
   .wish-hint {
-    font-size: 0.5rem;
-    letter-spacing: 0.14em;
+    padding: 7px 11px;
+    max-width: 88vw;
+    overflow: hidden;
+    font-size: 0.46rem;
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
+    text-overflow: ellipsis;
+  }
+
+  .wish-banner {
+    top: 17vh;
+    width: 90vw;
+    padding: 12px 12px 14px;
+  }
+
+  .wish-banner-text {
+    font-size: 0.84rem;
+    line-height: 1.75;
+  }
+
+  .wish-panel {
+    width: 94vw;
+    padding: 26px 20px 22px;
+    border-radius: 18px;
+  }
+
+  .wish-title {
+    font-size: 1.06rem;
+  }
+
+  .wish-subtitle {
+    margin: 9px 0 15px;
+    font-size: 0.57rem;
+  }
+
+  .wish-field input,
+  .wish-field textarea {
+    font-size: 0.74rem;
+  }
+
+  .wish-actions {
+    gap: 8px;
+  }
+
+  .wish-skip,
+  .wish-submit {
+    min-width: 0;
+    flex: 1;
   }
 
   .outro-title {
@@ -767,6 +1130,7 @@ button {
   .start-screen,
   .loading-overlay,
   .pause-badge,
+  .wish-panel,
   .controls {
     transition-duration: 0.01ms;
     animation: none;
@@ -781,6 +1145,17 @@ button {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes wish-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 

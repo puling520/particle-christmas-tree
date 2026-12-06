@@ -66,13 +66,18 @@ export const CAMERA = {
   lookY: 0.24,
 } as const
 
-export const RING_LAYOUT = [
-  { y: -1.7, radius: 2.45, tiltX: 0.36, tiltZ: -0.06, gold: false },
-  { y: -0.3, radius: 1.92, tiltX: 0.27, tiltZ: 0.05, gold: false },
-  { y: 1.05, radius: 1.32, tiltX: 0.34, tiltZ: -0.03, gold: false },
-  { y: 2.05, radius: 0.72, tiltX: 0.25, tiltZ: 0.08, gold: false },
-  { y: -2.63, radius: 3.05, tiltX: 0.02, tiltZ: 0.0, gold: true },
-] as const
+/**
+ * The reference's separate orbital rings are reimagined as one continuous
+ * spiral that climbs the tree from the snow to the top star.
+ */
+export const SPIRAL = {
+  startY: -2.55,
+  height: 5.86,
+  baseRadius: 2.52,
+  turns: 4.2,
+  samples: 720,
+  startAngle: 0.35,
+} as const
 
 export const GIFT_LAYOUT = [
   { x: -3.15, y: -2.34, z: 1.0, scale: 0.78, rotation: 0.18, color: '#8fbfff', ribbon: '#ffe7a8' },

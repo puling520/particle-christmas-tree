@@ -13,11 +13,15 @@ import { ExperienceControls } from '@/components/ExperienceControls'
 import { LoadingOverlay } from '@/components/LoadingOverlay'
 import { ShareToast } from '@/components/ShareToast'
 import { WebGLFallback } from '@/components/WebGLFallback'
+import { WishBanner } from '@/components/WishBanner'
+import { WishPanel } from '@/components/WishPanel'
 import { getDeviceProfile } from '@/config/experience'
 import { useExperienceSnapshot } from '@/hooks/useExperienceSnapshot'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { useWishStore } from '@/hooks/useWishStore'
 import { shareExperience } from '@/lib/share'
 import { supportsWebGL2 } from '@/lib/webgl'
+import { wishStore } from '@/store/wishStore'
 import { Experience } from '@/scene/Experience'
 import { runtime } from '@/scene/runtime'
 
@@ -43,15 +47,16 @@ function StartScreen() {
 }
 
 function UiOverlay() {
-  const { stage, finished, wishCount, started, paused } = useExperienceSnapshot()
+  const { stage, finished, started, paused } = useExperienceSnapshot()
+  const { panelOpen, submitted } = useWishStore()
   const decorationRef = useRef<HTMLDivElement>(null)
-  const hintRef = useRef<HTMLDivElement>(null)
+  const hintRef = useRef<HTMLButtonElement>(null)
   const outroRef = useRef<HTMLDivElement>(null)
-  const toastRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const isDecoration = stage === 'DECORATION'
     const isOutro = stage === 'OUTRO'
+    const showHint = isDecoration && !submitted
 
     gsap.killTweensOf([decorationRef.current, hintRef.current, outroRef.current])
 
@@ -65,9 +70,9 @@ function UiOverlay() {
     })
 
     gsap.to(hintRef.current, {
-      autoAlpha: isDecoration ? 1 : 0,
+      autoAlpha: showHint ? 1 : 0,
       duration: 0.8,
-      delay: isDecoration ? 1.3 : 0,
+      delay: showHint ? 1.3 : 0,
       ease: 'power1.out',
       overwrite: 'auto',
     })
@@ -80,26 +85,7 @@ function UiOverlay() {
       ease: 'power2.out',
       overwrite: 'auto',
     })
-  }, [stage])
-
-  useEffect(() => {
-    if (wishCount === 0 || !toastRef.current) return
-    const toast = toastRef.current
-    gsap.killTweensOf(toast)
-    gsap.fromTo(
-      toast,
-      { autoAlpha: 0, y: 8 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.45,
-        ease: 'power2.out',
-        yoyo: true,
-        repeat: 1,
-        repeatDelay: 1.65,
-      },
-    )
-  }, [wishCount])
+  }, [stage, submitted])
 
   return (
     <div className="ui-layer">
@@ -107,16 +93,17 @@ function UiOverlay() {
         WQ 圣诞快乐，天天开心。愿你的每一个愿望，都被星光温柔听见。
       </div>
 
-      <div ref={hintRef} className="wish-hint">
+      <button
+        ref={hintRef}
+        type="button"
+        className="wish-hint"
+        onClick={() => wishStore.openPanel()}
+      >
         <span className="wish-hint-star">✦</span>
         轻触圣诞树 · 许一个愿望
-      </div>
+      </button>
 
-      <div ref={toastRef} className="wish-toast">
-        愿望已寄往星河
-      </div>
-
-      {started && paused && !finished ? (
+      {started && paused && !finished && !panelOpen ? (
         <div className="pause-badge" role="status">
           已暂停 <span>按空格继续</span>
         </div>
@@ -233,9 +220,11 @@ export default function App() {
           onReady={onReady}
         />
         <UiOverlay />
+        <WishBanner />
         <StartScreen />
         <ExperienceControls />
         <ShareToast />
+        <WishPanel />
         <LoadingOverlay ready={sceneReady} />
       </ErrorBoundary>
     </main>

@@ -1,51 +1,95 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
-import { PALETTE, RING_LAYOUT } from '@/config/experience'
+import { PALETTE, SPIRAL } from '@/config/experience'
+import { mulberry32 } from '@/lib/random'
 import { runtime } from '@/scene/runtime'
 import {
-  ringFragmentShader,
-  ringVertexShader,
-} from '@/scene/shaders/ring'
+  spiralFragmentShader,
+  spiralVertexShader,
+} from '@/scene/shaders/spiral'
 
-function OrbitRing({
-  layout,
-  index,
-  portrait,
-}: {
-  layout: (typeof RING_LAYOUT)[number]
-  index: number
-  portrait: boolean
-}) {
-  const object = useMemo(() => {
-    const segments = 220
-    const positions = new Float32Array((segments + 1) * 3)
-    const angles = new Float32Array(segments + 1)
+const glintVertexShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform float uPixelRatio;
 
-    for (let i = 0; i <= segments; i += 1) {
-      const angle = (i / segments) * Math.PI * 2
-      positions[i * 3] = Math.cos(angle)
-      positions[i * 3 + 1] = 0
-      positions[i * 3 + 2] = Math.sin(angle)
-      angles[i] = angle
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aGold;
+
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+
+    float twinkle = 0.55 + 0.45 * sin(uTime * 2.1 + aPhase * 6.283);
+    gl_PointSize = aSize * twinkle * uPixelRatio * (285.0 / max(0.1, -mvPosition.z));
+    gl_PointSize = clamp(gl_PointSize, 0.65 * uPixelRatio, 12.0 * uPixelRatio);
+
+    vColor = mix(vec3(0.72, 0.88, 1.0), vec3(1.0, 0.78, 0.38), aGold);
+    vAlpha = uOpacity * (0.4 + twinkle * 0.6);
+  }
+`
+
+const glintFragmentShader = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vec2 p = gl_PointCoord - 0.5;
+    float d = length(p);
+    if (d > 0.5) discard;
+    float core = smoothstep(0.5, 0.03, d);
+    float glow = pow(core, 2.3);
+    gl_FragColor = vec4(vColor * (0.8 + core), (glow * 0.72 + core * 0.35) * vAlpha);
+  }
+`
+
+export function TreeRings() {
+  const portrait = useThree(
+    (state) => state.size.width / Math.max(1, state.size.height) < 1,
+  )
+  const dpr = useThree((state) => state.viewport.dpr)
+
+  const spiral = useMemo(() => {
+    const samples = SPIRAL.samples
+    const positions = new Float32Array((samples + 1) * 3)
+    const tValues = new Float32Array(samples + 1)
+
+    for (let i = 0; i <= samples; i += 1) {
+      const t = i / samples
+      const angle = SPIRAL.startAngle + t * Math.PI * 2 * SPIRAL.turns
+      const radius =
+        SPIRAL.baseRadius *
+        Math.pow(1 - t, 0.91) *
+        (0.97 + Math.sin(t * Math.PI * 7.2) * 0.03)
+
+      positions[i * 3] = Math.cos(angle) * radius
+      positions[i * 3 + 1] = SPIRAL.startY + t * SPIRAL.height
+      positions[i * 3 + 2] = Math.sin(angle) * radius
+      tValues[i] = t
     }
 
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    geometry.setAttribute('aAngle', new THREE.BufferAttribute(angles, 1))
+    geometry.setAttribute('aT', new THREE.BufferAttribute(tValues, 1))
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.2, 0), 4)
 
     const material = new THREE.ShaderMaterial({
-      vertexShader: ringVertexShader,
-      fragmentShader: ringFragmentShader,
+      vertexShader: spiralVertexShader,
+      fragmentShader: spiralFragmentShader,
       uniforms: {
         uTime: runtime.time,
-        uOpacity: layout.gold ? runtime.gold : runtime.rings,
-        uOffset: { value: index * 1.33 },
-        uDim: { value: portrait ? 0.62 : 1 },
+        uOpacity: runtime.rings,
+        uDim: { value: portrait ? 0.68 : 1 },
         uColor: {
-          value: new THREE.Color(layout.gold ? PALETTE.gold : PALETTE.ice).multiplyScalar(
-            layout.gold ? 1.7 : 1.65,
-          ),
+          value: new THREE.Color(PALETTE.ice).multiplyScalar(1.75),
+        },
+        uGold: {
+          value: new THREE.Color(PALETTE.gold).multiplyScalar(1.35),
         },
       },
       transparent: true,
@@ -53,47 +97,88 @@ function OrbitRing({
       depthWrite: false,
     })
 
-    const object3d = new THREE.LineLoop(geometry, material)
-    object3d.renderOrder = 2
-    return object3d
-  }, [index, layout, portrait])
+    const line = new THREE.Line(geometry, material)
+    line.renderOrder = 3
+    line.frustumCulled = false
+    return line
+  }, [portrait])
+
+  const glints = useMemo(() => {
+    const random = mulberry32(7117)
+    const samples = 96
+    const positions = new Float32Array(samples * 3)
+    const sizes = new Float32Array(samples)
+    const phases = new Float32Array(samples)
+    const gold = new Float32Array(samples)
+
+    for (let i = 0; i < samples; i += 1) {
+      const t = (i + 0.35) / samples
+      const angle = SPIRAL.startAngle + t * Math.PI * 2 * SPIRAL.turns
+      const radius =
+        SPIRAL.baseRadius *
+        Math.pow(1 - t, 0.91) *
+        (0.97 + Math.sin(t * Math.PI * 7.2) * 0.03)
+
+      positions[i * 3] = Math.cos(angle) * radius
+      positions[i * 3 + 1] = SPIRAL.startY + t * SPIRAL.height
+      positions[i * 3 + 2] = Math.sin(angle) * radius
+      sizes[i] = 0.02 + Math.pow(random(), 1.8) * 0.09
+      phases[i] = random()
+      gold[i] = t < 0.28 ? 1 : 0
+    }
+
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1))
+    geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1))
+    geometry.setAttribute('aGold', new THREE.BufferAttribute(gold, 1))
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.2, 0), 4)
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader: glintVertexShader,
+      fragmentShader: glintFragmentShader,
+      uniforms: {
+        uTime: runtime.time,
+        uOpacity: runtime.rings,
+        uPixelRatio: { value: 1 },
+      },
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: false,
+    })
+
+    return { geometry, material }
+  }, [])
+
+  useEffect(() => {
+    const material = spiral.material as THREE.ShaderMaterial
+    material.uniforms.uDim.value = portrait ? 0.68 : 1
+  }, [portrait, spiral])
+
+  useEffect(() => {
+    glints.material.uniforms.uPixelRatio.value = Math.min(dpr, 2)
+  }, [dpr, glints])
 
   useEffect(
     () => () => {
-      object.geometry.dispose()
-      ;(object.material as THREE.Material).dispose()
+      spiral.geometry.dispose()
+      ;(spiral.material as THREE.Material).dispose()
+      glints.geometry.dispose()
+      glints.material.dispose()
     },
-    [object],
-  )
-
-  const radius = layout.radius * (portrait ? 0.86 : 1)
-
-  return (
-    <group
-      position={[0, layout.y, 0]}
-      rotation={[layout.tiltX, 0, layout.tiltZ]}
-      scale={[radius, 1, radius]}
-    >
-      <primitive object={object} />
-    </group>
-  )
-}
-
-export function TreeRings() {
-  const portrait = useThree(
-    (state) => state.size.width / Math.max(1, state.size.height) < 1,
+    [glints, spiral],
   )
 
   return (
     <group>
-      {RING_LAYOUT.map((layout, index) => (
-        <OrbitRing
-          key={`${layout.y}-${layout.radius}`}
-          layout={layout}
-          index={index}
-          portrait={portrait}
-        />
-      ))}
+      <primitive object={spiral} />
+      <points
+        geometry={glints.geometry}
+        material={glints.material}
+        frustumCulled={false}
+        renderOrder={4}
+      />
     </group>
   )
 }

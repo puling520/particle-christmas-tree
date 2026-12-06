@@ -7,6 +7,7 @@ import { usePageVisibility } from '@/hooks/usePageVisibility'
 import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { runtime } from '@/scene/runtime'
 import { Scene } from '@/scene/Scene'
+import { wishStore } from '@/store/wishStore'
 
 interface ExperienceProps {
   profile: DeviceProfile
@@ -87,7 +88,14 @@ export function Experience({ profile, reducedMotion, onReady }: ExperienceProps)
           const ndcX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
           const ndcY = -(((event.clientY - bounds.top) / bounds.height) * 2 - 1)
           experienceController.triggerPulse(ndcX, ndcY)
-          experienceController.makeWish()
+          const { stage } = experienceController.getSnapshot()
+          if (
+            stage === 'TREE_REVEAL' ||
+            stage === 'DECORATION' ||
+            stage === 'OUTRO'
+          ) {
+            wishStore.openPanel()
+          }
         }
       }}
       onPointerCancel={() => {

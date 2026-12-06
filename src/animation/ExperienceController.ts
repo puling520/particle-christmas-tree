@@ -9,7 +9,6 @@ export interface ExperienceSnapshot {
   finished: boolean
   paused: boolean
   interactionEnabled: boolean
-  wishCount: number
   speed: number
 }
 
@@ -25,7 +24,6 @@ class ExperienceController {
     finished: false,
     paused: false,
     interactionEnabled: true,
-    wishCount: 0,
     speed: 1,
   }
 
@@ -159,15 +157,7 @@ class ExperienceController {
     this.patch({ stage, started: true, finished: seconds >= 25.6, paused: true })
   }
 
-  makeWish() {
-    if (
-      this.snapshot.stage !== 'DECORATION' &&
-      this.snapshot.stage !== 'TREE_REVEAL' &&
-      this.snapshot.stage !== 'OUTRO'
-    ) {
-      return
-    }
-
+  triggerWishGlow() {
     gsap.killTweensOf(runtime.wish)
     gsap.fromTo(
       runtime.wish,
@@ -181,7 +171,6 @@ class ExperienceController {
         repeatDelay: 0.12,
       },
     )
-    this.patch({ wishCount: this.snapshot.wishCount + 1 })
   }
 
   private playFromBeginning(showIntroTransition: boolean) {
