@@ -14,9 +14,17 @@ export const mainParticleVertexShader = /* glsl */ `
   uniform float uPointerStrength;
   uniform vec3 uClickOrigin;
   uniform float uClickStrength;
+  uniform float uFormMorph;
+  uniform float uFormBlend;
+  uniform float uFormA;
+  uniform float uFormB;
 
   attribute vec3 aHeart;
   attribute vec3 aTree;
+  attribute vec3 aStar;
+  attribute vec3 aSnowflake;
+  attribute vec3 aGalaxy;
+  attribute vec3 aText;
   attribute vec3 aScatter;
   attribute vec3 aColor;
   attribute float aSize;
@@ -30,6 +38,15 @@ export const mainParticleVertexShader = /* glsl */ `
   varying float vSpark;
 
   const float TAU = 6.28318530718;
+
+  vec3 formPosition(float formId) {
+    if (formId < 0.5) return aTree;
+    if (formId < 1.5) return aHeart;
+    if (formId < 2.5) return aStar;
+    if (formId < 3.5) return aSnowflake;
+    if (formId < 4.5) return aGalaxy;
+    return aText;
+  }
 
   void main() {
     float heartT = smoothstep(aDelay * 0.28, 0.64 + aDelay * 0.34, uHeart);
@@ -75,6 +92,16 @@ export const mainParticleVertexShader = /* glsl */ `
     ) * 0.85 * uMotion;
     pos = mix(pos, scatterPos, outroT);
 
+    vec3 formA = formPosition(uFormA);
+    vec3 formB = formPosition(uFormB);
+    vec3 formPos = mix(formA, formB, uFormBlend);
+    pos = mix(pos, formPos, uFormMorph);
+
+    // The explored forms get a quieter, independent breathing layer.
+    float formMotion = uFormMorph * uMotion;
+    pos.x += sin(uTime * 0.68 + aPhase * TAU + pos.y * 0.7) * 0.018 * formMotion;
+    pos.y += cos(uTime * 0.57 + aPhase * TAU + pos.x * 0.5) * 0.013 * formMotion;
+
     // The pointer gently pushes the nearby constellation aside.
     if (uPointerStrength > 0.001) {
       vec3 pointerDelta = pos - uPointer;
@@ -101,7 +128,9 @@ export const mainParticleVertexShader = /* glsl */ `
     glow += aEdge * 0.62 * uTreeGlow * (0.52 + 0.48 * sin(uTime * 2.25 + aPhase * TAU));
     glow += uWish * 0.55 * aEdge;
 
-    float size = aSize * twinkle * glow;
+    float formBoost = 1.0 + uFormMorph * 0.2;
+    float wishBoost = 1.0 + uWish * 0.32;
+    float size = aSize * twinkle * glow * formBoost * wishBoost;
     gl_PointSize = size * uPixelRatio * (270.0 / max(0.1, -mvPosition.z));
     gl_PointSize = clamp(gl_PointSize, 0.6 * uPixelRatio, 18.0 * uPixelRatio);
 
@@ -111,6 +140,7 @@ export const mainParticleVertexShader = /* glsl */ `
     vColor *= mix(1.0, 0.86, treeGrade);
     vAlpha = uOpacity * uIntensity * (0.085 + aEdge * 0.36) * twinkle;
     vAlpha += uOpacity * uIntensity * aEdge * 0.12 * (0.5 + 0.5 * sin(uTime * 3.0 + aPhase * TAU)) * uHeartGlow;
+    vAlpha *= (1.0 + uFormMorph * 0.18) * (1.0 + uWish * 0.22);
     vAlpha = clamp(vAlpha, 0.0, 1.0);
     vSpark = step(0.985, aEdge) * (0.5 + 0.5 * sin(uTime * 2.4 + aPhase * TAU));
   }

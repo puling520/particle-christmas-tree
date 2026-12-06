@@ -10,14 +10,18 @@ import gsap from 'gsap'
 import { experienceController } from '@/animation/ExperienceController'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ExperienceControls } from '@/components/ExperienceControls'
+import { FormDock } from '@/components/FormDock'
 import { LoadingOverlay } from '@/components/LoadingOverlay'
 import { ShareToast } from '@/components/ShareToast'
+import { StarHotspot } from '@/components/StarHotspot'
 import { WebGLFallback } from '@/components/WebGLFallback'
-import { WishAutoPrompt } from '@/components/WishAutoPrompt'
 import { WishBanner } from '@/components/WishBanner'
 import { WishPanel } from '@/components/WishPanel'
+import { WishReadCard } from '@/components/WishReadCard'
+import { WishStarButton } from '@/components/WishStarButton'
 import { getDeviceProfile } from '@/config/experience'
 import { useExperienceSnapshot } from '@/hooks/useExperienceSnapshot'
+import { useFormStore } from '@/hooks/useFormStore'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useWishStore } from '@/hooks/useWishStore'
 import { shareExperience } from '@/lib/share'
@@ -50,6 +54,7 @@ function StartScreen() {
 function UiOverlay() {
   const { stage, finished, started, paused } = useExperienceSnapshot()
   const { panelOpen, submitted } = useWishStore()
+  const { explore } = useFormStore()
   const decorationRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLButtonElement>(null)
   const outroRef = useRef<HTMLDivElement>(null)
@@ -57,15 +62,17 @@ function UiOverlay() {
   useEffect(() => {
     const isDecoration = stage === 'DECORATION'
     const isOutro = stage === 'OUTRO'
-    const showHint = isDecoration && !submitted
+    const showDecoration = isDecoration && !explore
+    const showOutro = isOutro && !explore
+    const showHint = isDecoration && !submitted && !explore
 
     gsap.killTweensOf([decorationRef.current, hintRef.current, outroRef.current])
 
     gsap.to(decorationRef.current, {
-      autoAlpha: isDecoration ? 1 : 0,
-      y: isDecoration ? 0 : 12,
-      duration: isDecoration ? 1.25 : 0.9,
-      delay: isDecoration ? 0.45 : isOutro ? 1.2 : 0,
+      autoAlpha: showDecoration ? 1 : 0,
+      y: showDecoration ? 0 : 12,
+      duration: showDecoration ? 1.25 : 0.9,
+      delay: showDecoration ? 0.45 : isOutro ? 1.2 : 0,
       ease: 'power2.out',
       overwrite: 'auto',
     })
@@ -79,14 +86,14 @@ function UiOverlay() {
     })
 
     gsap.to(outroRef.current, {
-      autoAlpha: isOutro ? 1 : 0,
-      y: isOutro ? 0 : 16,
-      duration: isOutro ? 1.5 : 0.7,
-      delay: isOutro ? 2.25 : 0,
+      autoAlpha: showOutro ? 1 : 0,
+      y: showOutro ? 0 : 16,
+      duration: showOutro ? 1.5 : 0.7,
+      delay: showOutro ? 2.25 : 0,
       ease: 'power2.out',
       overwrite: 'auto',
     })
-  }, [stage, submitted])
+  }, [explore, stage, submitted])
 
   return (
     <div className="ui-layer">
@@ -101,10 +108,10 @@ function UiOverlay() {
         onClick={() => wishStore.openPanel()}
       >
         <span className="wish-hint-star">✦</span>
-        轻触圣诞树 · 许一个愿望
+        轻触树顶星光 · 许一个愿望
       </button>
 
-      {started && paused && !finished && !panelOpen ? (
+      {started && paused && !finished && !panelOpen && !explore ? (
         <div className="pause-badge" role="status">
           已暂停 <span>按空格继续</span>
         </div>
@@ -221,12 +228,15 @@ export default function App() {
           onReady={onReady}
         />
         <UiOverlay />
-        <WishAutoPrompt />
+        <StarHotspot />
+        <WishStarButton />
         <WishBanner />
         <StartScreen />
         <ExperienceControls />
+        <FormDock />
         <ShareToast />
         <WishPanel />
+        <WishReadCard />
         <LoadingOverlay ready={sceneReady} />
       </ErrorBoundary>
     </main>

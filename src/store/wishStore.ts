@@ -3,6 +3,9 @@ export interface WishSnapshot {
   wish: string
   submitted: boolean
   panelOpen: boolean
+  readOpen: boolean
+  originX: number
+  originY: number
   flightId: number
   submittedAt: number
 }
@@ -33,6 +36,9 @@ class WishStore {
     wish: stored?.wish ?? '',
     submitted: Boolean(stored?.wish),
     panelOpen: false,
+    readOpen: false,
+    originX: 0,
+    originY: 0,
     flightId: 0,
     submittedAt: 0,
   }
@@ -48,7 +54,7 @@ class WishStore {
 
   openPanel() {
     if (this.snapshot.panelOpen) return
-    this.patch({ panelOpen: true })
+    this.patch({ panelOpen: true, readOpen: false })
   }
 
   closePanel() {
@@ -56,7 +62,17 @@ class WishStore {
     this.patch({ panelOpen: false })
   }
 
-  submit(name: string, wish: string) {
+  openRead() {
+    if (!this.snapshot.submitted) return
+    this.patch({ readOpen: true, panelOpen: false })
+  }
+
+  closeRead() {
+    if (!this.snapshot.readOpen) return
+    this.patch({ readOpen: false })
+  }
+
+  submit(name: string, wish: string, originX = 0, originY = 0) {
     const cleanName = name.trim().slice(0, 18)
     const cleanWish = wish.trim().slice(0, 72)
     if (!cleanName || !cleanWish) return
@@ -75,6 +91,9 @@ class WishStore {
       wish: cleanWish,
       submitted: true,
       panelOpen: false,
+      readOpen: false,
+      originX,
+      originY,
       flightId: this.snapshot.flightId + 1,
       submittedAt: Date.now(),
     })

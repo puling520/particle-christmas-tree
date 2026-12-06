@@ -77,10 +77,6 @@ test('all acts play through to the blessing and replay', async ({ page }, testIn
   await expect(main).toHaveAttribute('data-stage', 'DECORATION', {
     timeout: 6_000,
   })
-  await expect(page.locator('.wish-panel')).toBeVisible({ timeout: 5_000 })
-  await expect(main).toHaveAttribute('data-paused', 'true')
-  await page.getByRole('button', { name: '先不写' }).click()
-  await expect(main).toHaveAttribute('data-paused', 'false')
   await expect(page.locator('.merry-christmas')).toBeVisible()
 
   await expect(main).toHaveAttribute('data-stage', 'OUTRO', {
@@ -103,13 +99,15 @@ test('writes a wish, pauses while typing, and sends it to the stars', async ({ p
   const errors = collectPageErrors(page)
   await openExperience(page)
   await page.locator('.start-screen').click()
-  await page.evaluate(() => window.__CHRISTMAS_TREE__.setSpeed(3))
+  await page.evaluate(() => window.__CHRISTMAS_TREE__.setSpeed(2))
 
   const main = page.locator('main')
   await expect(main).toHaveAttribute('data-stage', 'DECORATION', {
     timeout: 15_000,
   })
 
+  // The top star is the primary wish trigger.
+  await page.getByRole('button', { name: '点击树顶星星许愿' }).click()
   const panel = page.locator('.wish-panel')
   await expect(panel).toBeVisible({ timeout: 5_000 })
   await expect(main).toHaveAttribute('data-paused', 'true')
@@ -120,15 +118,50 @@ test('writes a wish, pauses while typing, and sends it to the stars', async ({ p
 
   await expect(panel).toHaveCount(0)
   await expect(main).toHaveAttribute('data-paused', 'false')
-  await page.waitForTimeout(1_500)
+  await page.waitForTimeout(2_400)
   const banner = page.locator('.wish-banner')
   await expect(banner).toBeVisible()
   await expect(banner).toContainText('小满 的愿望')
   await expect(banner).toContainText('愿我爱的人平安喜乐，岁岁常相见。')
-  await expect(
-    page.getByRole('button', { name: /再写一个愿望/ }),
-  ).toBeVisible()
 
+  const wishStar = page.locator('.wish-star-hotspot')
+  await expect(wishStar).toHaveCSS('pointer-events', 'auto', {
+    timeout: 5_000,
+  })
+  const starBox = await wishStar.boundingBox()
+  expect(starBox).not.toBeNull()
+  if (starBox) {
+    await page.mouse.click(starBox.x + starBox.width / 2, starBox.y + starBox.height / 2)
+  }
+  const readCard = page.locator('.wish-read-card')
+  await expect(readCard).toBeVisible()
+  await expect(readCard).toContainText('小满 的愿望')
+  await readCard.getByRole('button', { name: '关闭' }).click()
+  await expect(readCard).toHaveCount(0)
+
+  expect(errors).toEqual([])
+})
+
+test('switches particle forms without rebuilding the scene', async ({ page }) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+  await page.evaluate(() => {
+    window.__CHRISTMAS_TREE__.setSpeed(1)
+    window.__CHRISTMAS_TREE__.seek(17.2)
+  })
+
+  const dock = page.locator('.form-dock')
+  await expect(dock).toBeVisible()
+
+  for (const form of ['heart', 'star', 'snowflake', 'galaxy', 'text', 'tree']) {
+    const button = page.locator(`.form-button[data-form="${form}"]`)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await page.waitForTimeout(500)
+  }
+
+  await expect(page.locator('canvas')).toHaveCount(1)
   expect(errors).toEqual([])
 })
 

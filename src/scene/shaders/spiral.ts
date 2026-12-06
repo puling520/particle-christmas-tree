@@ -14,6 +14,7 @@ export const spiralFragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
   uniform float uDim;
+  uniform float uFormDecor;
   uniform vec3 uColor;
   uniform vec3 uGold;
 
@@ -29,7 +30,7 @@ export const spiralFragmentShader = /* glsl */ `
     color += mix(uColor, vec3(1.0), 0.55) * pulse * 0.95;
     color += vec3(0.8, 0.55, 0.2) * warm * 0.16;
 
-    float alpha = uOpacity * uDim * (0.26 + pulse * 0.74);
+    float alpha = uOpacity * uDim * uFormDecor * (0.26 + pulse * 0.74);
     gl_FragColor = vec4(color, alpha);
   }
 `

@@ -13,6 +13,7 @@ function WishForm({
   const [draftName, setDraftName] = useState(initialName)
   const [draftWish, setDraftWish] = useState(initialWish)
   const inputRef = useRef<HTMLInputElement>(null)
+  const lastPointer = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => inputRef.current?.focus())
@@ -25,12 +26,21 @@ function WishForm({
       role="dialog"
       aria-modal="true"
       aria-labelledby="wish-panel-title"
+      onPointerDown={(event) => {
+        lastPointer.current = { x: event.clientX, y: event.clientY }
+      }}
       onSubmit={(event) => {
         event.preventDefault()
         const cleanName = draftName.trim()
         const cleanWish = draftWish.trim()
         if (!cleanName || !cleanWish) return
-        wishStore.submit(cleanName, cleanWish)
+        const pointer = lastPointer.current ?? {
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.62,
+        }
+        const ndcX = (pointer.x / window.innerWidth) * 2 - 1
+        const ndcY = -((pointer.y / window.innerHeight) * 2 - 1)
+        wishStore.submit(cleanName, cleanWish, ndcX, ndcY)
         experienceController.triggerWishGlow()
       }}
     >

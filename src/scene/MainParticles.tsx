@@ -26,6 +26,10 @@ export function MainParticles({ count }: MainParticlesProps) {
     geom.setAttribute('position', new THREE.BufferAttribute(field.start, 3))
     geom.setAttribute('aHeart', new THREE.BufferAttribute(field.heart, 3))
     geom.setAttribute('aTree', new THREE.BufferAttribute(field.tree, 3))
+    geom.setAttribute('aStar', new THREE.BufferAttribute(field.star, 3))
+    geom.setAttribute('aSnowflake', new THREE.BufferAttribute(field.snowflake, 3))
+    geom.setAttribute('aGalaxy', new THREE.BufferAttribute(field.galaxy, 3))
+    geom.setAttribute('aText', new THREE.BufferAttribute(field.text, 3))
     geom.setAttribute('aScatter', new THREE.BufferAttribute(field.scatter, 3))
     geom.setAttribute('aColor', new THREE.BufferAttribute(field.color, 3))
     geom.setAttribute('aSize', new THREE.BufferAttribute(field.size, 1))
@@ -58,6 +62,10 @@ export function MainParticles({ count }: MainParticlesProps) {
           uPointerStrength: runtime.pointerStrength,
           uClickOrigin: runtime.clickOrigin,
           uClickStrength: runtime.clickStrength,
+          uFormMorph: runtime.formMorph,
+          uFormBlend: runtime.formBlend,
+          uFormA: runtime.formA,
+          uFormB: runtime.formB,
         },
         transparent: true,
         blending: THREE.AdditiveBlending,

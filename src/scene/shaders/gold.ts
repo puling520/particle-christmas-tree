@@ -4,6 +4,7 @@ export const goldVertexShader = /* glsl */ `
   uniform float uWish;
   uniform float uPixelRatio;
   uniform float uMotion;
+  uniform float uFormDecor;
 
   attribute float aSize;
   attribute float aPhase;
@@ -35,7 +36,7 @@ export const goldVertexShader = /* glsl */ `
     gl_PointSize = clamp(gl_PointSize, 0.65 * uPixelRatio, 18.0 * uPixelRatio);
 
     vColor = aColor * (0.8 + twinkle * 0.85 + uWish * 0.6);
-    vAlpha = uGold * (0.45 + twinkle * 0.75);
+    vAlpha = uGold * uFormDecor * (0.45 + twinkle * 0.75);
     vSparkle = step(0.075, aSize);
   }
 `

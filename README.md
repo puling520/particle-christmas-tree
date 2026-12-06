@@ -1,6 +1,6 @@
 # Particle Christmas Tree · 为你点亮一棵圣诞树
 
-一个使用实时 WebGL 渲染的交互式粒子圣诞树。参考视频中的效果被拆解为七个连续动画阶段，由同一套 GPU 粒子系统在爱心、圣诞树与结尾星尘之间连续形变，而不是切换模型或播放预渲染视频。
+一个使用实时 WebGL 渲染的交互式粒子圣诞树。参考视频中的效果被拆解为七个连续动画阶段，由同一套 GPU 粒子系统在爱心、圣诞树、五种探索形态与结尾星尘之间连续形变，而不是切换模型或播放预渲染视频。
 
 **在线体验：** <https://puling520.github.io/particle-christmas-tree/>  
 **源码仓库：** <https://github.com/puling520/particle-christmas-tree>
@@ -11,9 +11,13 @@
 | --- | --- | --- |
 | <img src="docs/heart.png" width="100%" /> | <img src="docs/tree.png" width="100%" /> | <img src="docs/ending.png" width="100%" /> |
 
-| 写下名字与愿望 | 星光飞向夜空 | 愿望留在背景 |
+| 写下名字与愿望 | 愿望星绕树飞行 | 重新阅读愿望 |
 | --- | --- | --- |
-| <img src="docs/wish-panel.png" width="100%" /> | <img src="docs/wish-flight.png" width="100%" /> | <img src="docs/wish-banner.png" width="100%" /> |
+| <img src="docs/wish-panel.png" width="100%" /> | <img src="docs/wish-orbit.jpg" width="100%" /> | <img src="docs/wish-read.jpg" width="100%" /> |
+
+| 爱心形态 | 五角星 | 雪花 | 银河 | MERRY CHRISTMAS |
+| --- | --- | --- | --- | --- |
+| <img src="docs/form-heart.jpg" width="100%" /> | <img src="docs/form-star.jpg" width="100%" /> | <img src="docs/form-snowflake.jpg" width="100%" /> | <img src="docs/form-galaxy.jpg" width="100%" /> | <img src="docs/form-text.jpg" width="100%" /> |
 
 ## 效果亮点
 
@@ -22,9 +26,11 @@
 - 爱心连续散开并汇聚为蓝白色螺旋圣诞树
 - 树顶星芒、由底向上缠绕树体的螺旋光带、树身闪烁与底部星尘
 - 金色粒子、六只带蝴蝶结的礼物盒、粒子组成的「WQ 圣诞快乐 / 天天开心」
-- 装饰阶段自动弹出中央许愿窗：写下名字和愿望，时间轴暂停等待输入
+- 点击树顶星光打开许愿弹窗：写下名字和愿望，输入期间暂停时间轴
 - 提交或跳过后，时间轴从暂停处继续；无后端、无公开愿望墙
-- 许愿星光沿弧线飞向星空，名字与愿望留在夜空背景中
+- 金色许愿星从鼠标位置沿弧线飞向圣诞树，落点成为绕树飞行的愿望星
+- 点击愿望星可重新阅读愿望，树顶星光与树体随之增亮回应
+- 装饰阶段可让同一套粒子在圣诞树、爱心、五角星、雪花、银河、`MERRY CHRISTMAS` 之间连续形变
 - `Merry Christmas` 渐显、结尾祝福与重播
 - 播放 / 暂停 / 重播 / 重置视角 / 声音 / 交互开关
 - 指针局部排斥、点击波纹、拖动视角、受限滚轮缩放
@@ -45,7 +51,7 @@
 | `HEART_HOLD` | 6.0 | 爱心心跳、边缘闪烁、雨幕持续 |
 | `TREE_TRANSFORMATION` | 8.8 | 爱心连续形变为螺旋圣诞树 |
 | `TREE_REVEAL` | 12.6 | 树顶星星与螺旋光带出现 |
-| `DECORATION` | 15.4 | 金色粒子、礼物盒、侧边粒子文字、节日祝福、许愿输入 |
+| `DECORATION` | 15.4 | 金色粒子、礼物盒、侧边粒子文字、节日祝福、树顶许愿入口 |
 | `OUTRO` | 20.4 | 许愿星光、树逐渐散开、淡出，露出结尾祝福 |
 
 暂停是传输层状态，不会切断当前视觉阶段；恢复后从同一时间点继续。总时长约 25.6 秒。全部阶段参数集中在 `src/config/experience.ts` 的 `CUES` 中。
@@ -110,10 +116,13 @@ npx playwright test
 | --- | --- |
 | 轻触 / 点击开始页 | 开始播放完整时间轴 |
 | 移动指针 | 局部粒子被轻微排斥；镜头产生克制视差 |
-| 单击场景 | 产生局部粒子波纹；装饰阶段打开许愿输入框 |
-| 装饰阶段自动弹出 | 愿望输入以中央弹窗出现，时间轴暂停 |
+| 单击场景 | 产生局部粒子波纹 |
+| 点击树顶星星 | 打开愿望输入弹窗，时间轴暂停 |
 | 填写名字和愿望 | 提交后弹窗关闭，时间轴从暂停处继续 |
-| 寄给星星 | 许愿星光沿弧线飞向夜空，名字与愿望显示在背景 |
+| 寄给星星 | 金色许愿星从点击位置沿弧线飞向树梢，落点成为愿望星 |
+| 点击绕树愿望星 | 打开只读愿望卡片，树顶星光与树体轻微增亮回应 |
+| 形态按钮 | 圣诞树 / 爱心 / 五角星 / 雪花 / 银河 / `MERRY CHRISTMAS` 连续形变 |
+| 「返回」 | 粒子回到圣诞树，恢复故事时间轴 |
 | 拖动 | 在限定角度内旋转视角 |
 | 滚轮 | 在 0.9–1.12 倍范围内缩放 |
 | 空格 | 暂停 / 继续 |
@@ -168,13 +177,18 @@ src/
   components/
     ExperienceControls.tsx       # 播放、分享、声音、交互、视角控制
     ErrorBoundary.tsx            # 场景错误边界
+    FormDock.tsx                 # 六种粒子形态切换
     LoadingOverlay.tsx           # 加载状态
     ShareToast.tsx               # 分享结果提示
+    StarHotspot.tsx              # 树顶许愿点击热区
     WishPanel.tsx                # 名字 / 愿望输入框
+    WishReadCard.tsx             # 愿望星只读卡片
+    WishStarButton.tsx           # 跟随 3D 愿望星的点击热区
     WishBanner.tsx               # 星空中的愿望文字
     WebGLFallback.tsx            # 无 WebGL2 / 初始化失败 fallback
   config/
     experience.ts                # 颜色、尺寸、时间、礼物、粒子数量等集中参数
+    forms.ts                     # 粒子形态 ID、标签与 shader 索引
   hooks/                         # 可见性、reduced-motion、外部状态、指针
   lib/
     random.ts                    # 确定性随机数
@@ -195,10 +209,12 @@ src/
     GoldDust.tsx                 # 金色粒子
     ParticleSideText.tsx         # 粒子文字
     WishFlight.tsx               # 许愿星光 / 尾迹
+    WishOrbitStar.tsx            # 绕树飞行的愿望星
     NebulaBackground.tsx         # 星空背景与星云
     Scene.tsx                    # 场景装配、灯光、后期
     Experience.tsx               # Canvas 与指针手势入口
   store/
+    formStore.ts                 # 形态切换、探索模式暂停 / 恢复
     wishStore.ts                 # 名字 / 愿望状态与 localStorage
   App.tsx                        # 页面流程、键盘快捷键、UI 叠层
   styles.css                     # 开场 / 祝福 / 控件 / 响应式样式
@@ -211,15 +227,15 @@ reference/
 
 ## 粒子系统设计
 
-- **统一粒子系统**：爱心、圣诞树与结尾星尘共用同一个 `THREE.Points`、同一个 `BufferGeometry` 和同一个 `ShaderMaterial`，只产生一次绘制调用。
-- **连续插值**：每个粒子烘焙 `position`、`aHeart`、`aTree`、`aScatter` 四组坐标，顶点着色器按 `uHeart`、`uTree`、`uOutro` 在 GPU 上插值。
+- **统一粒子系统**：爱心、圣诞树、五种探索形态与结尾星尘共用同一个 `THREE.Points`、同一个 `BufferGeometry` 和同一个 `ShaderMaterial`，只产生一次绘制调用。
+- **连续插值**：每个粒子烘焙 `position`、`aHeart`、`aTree`、`aStar`、`aSnowflake`、`aGalaxy`、`aText`、`aScatter` 多组坐标，顶点着色器按 `uHeart`、`uTree`、`uOutro` 与 `uFormMorph / uFormBlend` 在 GPU 上插值。
 - **独立属性**：位置、目标形态、颜色、大小、相位、闪烁速度、边缘权重和形变延迟均为独立 attribute。
 - **有机过渡**：每个粒子有 `aDelay`，形成错落有致的汇聚与散开，而不是整体平移。
 - **HDR 与 Bloom**：粒子颜色可超过 1.0，高亮核心会被 Bloom 捕捉，形成柔和的发光体积。
 - **爱心轮廓**：使用隐式爱心方程 `(x² + y² − 1)³ − x²y³ = 0` 做极坐标二分，保证轮廓与内部填充一致。
 - **螺旋树体**：约 52% 的树粒子排列在五条螺旋枝带上，其余填充锥体体积并加入不规则边缘扰动。
 - **螺旋光带**：树体装饰使用一条自底部延伸到树顶的 3D 螺旋线，配合移动高光、金色基部和闪烁点。
-- **许愿数据**：名字与愿望保存在本机 `localStorage`，不上传、没有后端；装饰阶段自动弹出输入窗并暂停时间轴，提交或跳过后继续。提交会触发独立的 3D 星光沿贝塞尔曲线飞向夜空。
+- **许愿数据**：名字与愿望保存在本机 `localStorage`，不上传、没有后端；点击树顶星光打开输入窗并暂停时间轴，提交或跳过后继续。提交后金色星光从指针位置沿贝塞尔曲线飞向树梢，落点生成绕树飞行的愿望星。
 - **GPU 交互**：指针和点击只更新少量 uniforms；局部排斥/波纹在顶点着色器中按距离衰减，不遍历 CPU 粒子数组。
 - **无逐帧分配**：`useFrame` 中只更新 uniform、缩放与变换；不在渲染循环内创建临时数组或几何体。
 
@@ -316,16 +332,17 @@ GitHub Pages 使用步骤：
 
 ## 验证记录
 
-`npx playwright test` 当前 **8 项通过**：
+`npx playwright test` 当前 **9 项通过**：
 
 1. 开始页出现并启动七个阶段
 2. 从爱心一路播放到结尾祝福与重播
-3. 写名字 / 愿望：打开输入框、暂停时间轴、提交后星光飞向夜空并显示愿望
-4. 播放 / 暂停 / 交互开关 / 声音 / 拖动 / 滚轮缩放 / 重置视角
-5. 分享按钮复制无参数链接并显示提示
-6. `prefers-reduced-motion` 生效
-7. WebGL2 不可用时的 fallback
-8. 390×844 竖屏布局无横向溢出，爱心与装饰阶段完整可见
+3. 点击树顶星星写愿望：打开输入框、暂停时间轴、提交后金色星光飞向树梢、提示条与愿望星出现，点击愿望星可重新阅读
+4. 六种粒子形态连续切换，场景只创建一个 Canvas
+5. 播放 / 暂停 / 交互开关 / 声音 / 拖动 / 滚轮缩放 / 重置视角
+6. 分享按钮复制无参数链接并显示提示
+7. `prefers-reduced-motion` 生效
+8. WebGL2 不可用时的 fallback
+9. 390×844 竖屏布局无横向溢出，爱心与装饰阶段完整可见
 
 其他验证：
 

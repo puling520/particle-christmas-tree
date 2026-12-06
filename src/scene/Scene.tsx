@@ -17,6 +17,7 @@ import { Starfield } from '@/scene/Starfield'
 import { TopStar } from '@/scene/TopStar'
 import { TreeRings } from '@/scene/TreeRings'
 import { WishFlight } from '@/scene/WishFlight'
+import { WishOrbitStar } from '@/scene/WishOrbitStar'
 
 function SceneClock() {
   useFrame((_, delta) => {
@@ -58,6 +59,7 @@ export function Scene({ profile, onReady, reducedMotion }: SceneProps) {
       <GoldDust count={profile.goldCount} portrait={profile.isMobile} />
       <ParticleSideText enabled={!profile.isMobile} />
       <WishFlight />
+      <WishOrbitStar />
       <PointerInteraction />
       <CameraRig />
 

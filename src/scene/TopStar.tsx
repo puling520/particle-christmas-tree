@@ -22,6 +22,7 @@ export function TopStar() {
         uniforms: {
           uTime: runtime.time,
           uOpacity: runtime.topStar,
+          uWish: runtime.wish,
         },
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -42,7 +43,8 @@ export function TopStar() {
     const mesh = meshRef.current
     if (!mesh) return
     mesh.quaternion.copy(camera.quaternion)
-    const pulse = 1 + Math.sin(runtime.time.value * 1.7) * 0.035
+    const pulse =
+      1 + Math.sin(runtime.time.value * 1.7) * 0.035 + runtime.wish.value * 0.08
     mesh.scale.setScalar((portrait ? 3.8 : 5.15) * pulse)
   })
 

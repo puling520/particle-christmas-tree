@@ -9,6 +9,7 @@ export const topStarVertexShader = /* glsl */ `
 export const topStarFragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
+  uniform float uWish;
   varying vec2 vUv;
 
   void main() {
@@ -28,9 +29,14 @@ export const topStarFragmentShader = /* glsl */ `
 
     vec3 color = vec3(0.84, 0.92, 1.0) * (halo + core * 1.35);
     color += vec3(0.58, 0.76, 1.0) * rays * 0.72;
-    color *= pulse;
+    color += vec3(1.0, 0.78, 0.36) * uWish * (halo * 0.55 + core * 0.45);
+    color *= pulse * (1.0 + uWish * 0.45);
 
-    float alpha = clamp((halo * 0.38 + core * 0.8 + rays * 0.7) * uOpacity, 0.0, 1.0);
+    float alpha = clamp(
+      (halo * 0.38 + core * 0.8 + rays * 0.7) * uOpacity * (1.0 + uWish * 0.25),
+      0.0,
+      1.0
+    );
     gl_FragColor = vec4(color, alpha);
   }
 `

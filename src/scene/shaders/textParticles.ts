@@ -2,6 +2,7 @@ export const textParticleVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
   uniform float uPixelRatio;
+  uniform float uFormDecor;
 
   attribute float aSize;
   attribute float aPhase;
@@ -23,7 +24,7 @@ export const textParticleVertexShader = /* glsl */ `
     gl_PointSize = clamp(gl_PointSize, 0.55 * uPixelRatio, 8.0 * uPixelRatio);
 
     vColor = aColor;
-    vAlpha = uOpacity * (0.45 + 0.62 * twinkle);
+    vAlpha = uOpacity * uFormDecor * (0.45 + 0.62 * twinkle);
   }
 `
 

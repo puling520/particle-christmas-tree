@@ -87,6 +87,7 @@ export function GoldDust({ count, portrait }: GoldDustProps) {
           uWish: runtime.wish,
           uPixelRatio: { value: 1 },
           uMotion: runtime.motionScale,
+          uFormDecor: runtime.formDecor,
         },
         transparent: true,
         blending: THREE.AdditiveBlending,

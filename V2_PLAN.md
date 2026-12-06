@@ -18,7 +18,14 @@
 
 ---
 
-## Phase 0 —— 审计与设计（当前）
+## 当前状态（2026-12-06）
+
+- Phase 0 审计与计划：完成并已提交。
+- Phase 1 多形态粒子系统：已完成，通过 lint / build / Playwright 与浏览器截图。
+- Phase 2 完整许愿流程：已完成，通过 lint / build / Playwright 与浏览器截图。
+- 下一步：Phase 3 Web Audio 频谱分析与五套主题。
+
+## Phase 0 —— 审计与设计
 
 - [x] 项目结构审计
 - [x] 粒子系统 / Shader / 状态机 / 交互审计

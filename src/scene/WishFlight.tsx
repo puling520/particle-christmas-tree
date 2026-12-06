@@ -11,6 +11,7 @@ const wishVertexShader = /* glsl */ `
   uniform float uProgress;
   uniform float uOpacity;
   uniform float uPixelRatio;
+  uniform vec3 uOrigin;
 
   attribute float aTrail;
   attribute float aPhase;
@@ -32,10 +33,10 @@ const wishVertexShader = /* glsl */ `
   void main() {
     float travel = clamp(uProgress * 1.16 - aTrail * 0.15, 0.0, 1.0);
     vec3 pos = bezier(
-      vec3(0.0, -1.1, 1.1),
-      vec3(2.5, 0.1, 1.0),
-      vec3(4.9, 3.3, -0.6),
-      vec3(0.35, 7.6, -3.0),
+      uOrigin,
+      uOrigin + vec3(2.6, 0.9, 1.0),
+      vec3(3.2, 2.9, 0.8),
+      vec3(1.75, 1.55, 1.15),
       travel
     );
 
@@ -51,7 +52,7 @@ const wishVertexShader = /* glsl */ `
     float fadeIn = smoothstep(0.0, 0.06, uProgress);
     float fadeOut = 1.0 - smoothstep(0.8, 1.0, uProgress);
 
-    vColor = mix(vec3(0.75, 0.9, 1.0), vec3(1.0, 0.78, 0.38), tail);
+    vColor = mix(vec3(1.0, 0.85, 0.48), vec3(0.95, 0.63, 0.22), tail);
     vAlpha = uOpacity * fadeIn * fadeOut * (0.2 + head * 1.15 + (1.0 - tail) * 0.25);
     vAlpha = clamp(vAlpha, 0.0, 1.0);
 
@@ -100,8 +101,9 @@ const headFragmentShader = /* glsl */ `
     ) * 0.32;
     float pulse = 0.9 + 0.1 * sin(uTime * 8.0);
 
-    vec3 color = vec3(0.88, 0.94, 1.0) * (glow + core * 1.2);
-    color += vec3(1.0, 0.78, 0.42) * (horizontal + vertical + diagonal) * 0.7;
+    vec3 color = vec3(1.0, 0.86, 0.5) * (glow + core * 1.25);
+    color += vec3(1.0, 0.74, 0.3) * (horizontal + vertical + diagonal) * 0.7;
+    color += vec3(1.0, 0.96, 0.82) * core * 0.35;
     color *= pulse;
 
     float alpha = clamp(
@@ -114,9 +116,15 @@ const headFragmentShader = /* glsl */ `
 `
 
 export function WishFlight() {
-  const { flightId } = useWishStore()
+  const { flightId, originX, originY } = useWishStore()
   const dpr = useThree((state) => state.viewport.dpr)
+  const camera = useThree((state) => state.camera)
   const headRef = useRef<THREE.Mesh>(null)
+  const flightOrigin = useRef(new THREE.Vector3(0, -1.1, 1.1))
+  const raycaster = useMemo(() => new THREE.Raycaster(), [])
+  const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), [])
+  const hitPoint = useMemo(() => new THREE.Vector3(), [])
+  const ndc = useMemo(() => new THREE.Vector2(), [])
 
   const geometry = useMemo(() => {
     const count = 86
@@ -152,6 +160,7 @@ export function WishFlight() {
           uProgress: { value: 0 },
           uOpacity: { value: 0 },
           uPixelRatio: { value: 1 },
+          uOrigin: { value: new THREE.Vector3(0, -1.1, 1.1) },
         },
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -195,6 +204,13 @@ export function WishFlight() {
 
   useEffect(() => {
     if (flightId === 0) return
+    ndc.set(originX, originY)
+    raycaster.setFromCamera(ndc, camera)
+    const hit = raycaster.ray.intersectPlane(plane, hitPoint)
+    flightOrigin.current.copy(
+      hit ?? new THREE.Vector3(originX * 4.5, originY * 2.5, 1),
+    )
+    material.uniforms.uOrigin.value.copy(flightOrigin.current)
 
     gsap.killTweensOf(material.uniforms.uProgress)
     gsap.killTweensOf(material.uniforms.uOpacity)
@@ -209,21 +225,21 @@ export function WishFlight() {
     timeline
       .to(material.uniforms.uProgress, {
         value: 1,
-        duration: 2.35,
+        duration: 2.05,
         ease: 'power2.inOut',
       })
       .to(
         material.uniforms.uOpacity,
-        { value: 0, duration: 0.45, ease: 'power1.out' },
-        2.0,
+        { value: 0, duration: 0.4, ease: 'power1.out' },
+        1.8,
       )
 
     return () => {
       timeline.kill()
     }
-  }, [flightId, material])
+  }, [camera, flightId, hitPoint, material, ndc, originX, originY, plane, raycaster])
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera: viewCamera }) => {
     const head = headRef.current
     if (!head) return
 
@@ -245,13 +261,16 @@ export function WishFlight() {
     const b1 = 3 * uu * progress
     const b2 = 3 * u * tt
     const b3 = ttt
+    const ox = flightOrigin.current.x
+    const oy = flightOrigin.current.y
+    const oz = flightOrigin.current.z
 
     head.position.set(
-      b1 * 2.5 + b2 * 4.9 + b3 * 0.35,
-      b0 * -1.1 + b1 * 0.1 + b2 * 3.3 + b3 * 7.6,
-      b0 * 1.1 + b1 * 1.0 + b2 * -0.6 + b3 * -3.0,
+      ox * (b0 + b1) + b1 * 2.6 + b2 * 3.2 + b3 * 1.75,
+      oy * (b0 + b1) + b1 * 0.9 + b2 * 2.9 + b3 * 1.55,
+      oz * (b0 + b1) + b1 * 1.0 + b2 * 0.8 + b3 * 1.15,
     )
-    head.quaternion.copy(camera.quaternion)
+    head.quaternion.copy(viewCamera.quaternion)
     head.scale.setScalar(0.95 + Math.sin(progress * Math.PI) * 0.18)
   })
 

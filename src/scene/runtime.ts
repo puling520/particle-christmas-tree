@@ -22,6 +22,11 @@ export const runtime = {
   gold: { value: 0 },
   sideText: { value: 0 },
   wish: { value: 0 },
+  formMorph: { value: 0 },
+  formBlend: { value: 1 },
+  formA: { value: 0 },
+  formB: { value: 0 },
+  formDecor: { value: 1 },
   motionScale: { value: 1 },
   pointerStrength: { value: 0 },
   pointerWorld: { value: new THREE.Vector3() },
@@ -35,6 +40,11 @@ export const runtime = {
     offsetY: 0,
   },
   pointer: new THREE.Vector2(),
+  wishStarScreen: {
+    x: 0,
+    y: 0,
+    visible: false,
+  },
   pointerActive: false,
   reducedMotion: false,
   interactionEnabled: true,
@@ -72,6 +82,11 @@ export function resetRuntime() {
   runtime.gold.value = 0
   runtime.sideText.value = 0
   runtime.wish.value = 0
+  runtime.formMorph.value = 0
+  runtime.formBlend.value = 1
+  runtime.formA.value = 0
+  runtime.formB.value = 0
+  runtime.formDecor.value = 1
   runtime.motionScale.value = runtime.reducedMotion ? 0.18 : 1
   runtime.pointerStrength.value = 0
   runtime.pointerWorld.value.set(0, 0, 0)
@@ -83,6 +98,9 @@ export function resetRuntime() {
   runtime.camera.offsetX = 0
   runtime.camera.offsetY = 0
   runtime.pointer.set(0, 0)
+  runtime.wishStarScreen.x = 0
+  runtime.wishStarScreen.y = 0
+  runtime.wishStarScreen.visible = false
   runtime.pointerActive = false
   runtime.interaction.yaw = 0
   runtime.interaction.targetYaw = 0

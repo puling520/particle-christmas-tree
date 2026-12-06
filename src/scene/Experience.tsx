@@ -84,18 +84,19 @@ export function Experience({ profile, reducedMotion, onReady }: ExperienceProps)
         if (event.pointerType !== 'mouse') runtime.pointerActive = false
 
         if (wasTap && runtime.interactionEnabled) {
+          if (runtime.wishStarScreen.visible) {
+            const dx = event.clientX - runtime.wishStarScreen.x
+            const dy = event.clientY - runtime.wishStarScreen.y
+            if (dx * dx + dy * dy < 58 * 58) {
+              wishStore.openRead()
+              experienceController.triggerWishGlow()
+              return
+            }
+          }
           const bounds = event.currentTarget.getBoundingClientRect()
           const ndcX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
           const ndcY = -(((event.clientY - bounds.top) / bounds.height) * 2 - 1)
           experienceController.triggerPulse(ndcX, ndcY)
-          const { stage } = experienceController.getSnapshot()
-          if (
-            stage === 'TREE_REVEAL' ||
-            stage === 'DECORATION' ||
-            stage === 'OUTRO'
-          ) {
-            wishStore.openPanel()
-          }
         }
       }}
       onPointerCancel={() => {

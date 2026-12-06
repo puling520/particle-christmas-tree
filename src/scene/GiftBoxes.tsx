@@ -96,6 +96,7 @@ export function GiftBoxes() {
   useFrame(() => {
     const progress = runtime.gifts.value
     const time = runtime.time.value
+    const decor = runtime.formDecor.value
 
     for (let i = 0; i < GIFT_LAYOUT.length; i += 1) {
       const gift = innerRefs.current[i]
@@ -106,8 +107,10 @@ export function GiftBoxes() {
       const eased = easeOutBack(local)
       const layout = GIFT_LAYOUT[i]
 
-      gift.visible = local > 0.002
-      gift.scale.setScalar(Math.max(0.0001, layout.scale * sizeScale * eased))
+      gift.visible = local > 0.002 && decor > 0.01
+      gift.scale.setScalar(
+        Math.max(0.0001, layout.scale * sizeScale * eased * decor),
+      )
       gift.position.y = (1 - local) * 0.52
       gift.rotation.y =
         Math.sin(time * 0.28 + i * 1.7) * 0.025 * local + layout.rotation * 0.1

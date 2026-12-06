@@ -13,6 +13,7 @@ const glintVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
   uniform float uPixelRatio;
+  uniform float uFormDecor;
 
   attribute float aSize;
   attribute float aPhase;
@@ -30,7 +31,7 @@ const glintVertexShader = /* glsl */ `
     gl_PointSize = clamp(gl_PointSize, 0.65 * uPixelRatio, 12.0 * uPixelRatio);
 
     vColor = mix(vec3(0.72, 0.88, 1.0), vec3(1.0, 0.78, 0.38), aGold);
-    vAlpha = uOpacity * (0.4 + twinkle * 0.6);
+    vAlpha = uOpacity * uFormDecor * (0.4 + twinkle * 0.6);
   }
 `
 
@@ -85,6 +86,7 @@ export function TreeRings() {
         uTime: runtime.time,
         uOpacity: runtime.rings,
         uDim: { value: portrait ? 0.68 : 1 },
+        uFormDecor: runtime.formDecor,
         uColor: {
           value: new THREE.Color(PALETTE.ice).multiplyScalar(1.75),
         },
@@ -141,6 +143,7 @@ export function TreeRings() {
         uTime: runtime.time,
         uOpacity: runtime.rings,
         uPixelRatio: { value: 1 },
+        uFormDecor: runtime.formDecor,
       },
       transparent: true,
       blending: THREE.AdditiveBlending,

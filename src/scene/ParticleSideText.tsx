@@ -77,6 +77,7 @@ export function ParticleSideText({ enabled }: ParticleSideTextProps) {
           uTime: runtime.time,
           uOpacity: runtime.sideText,
           uPixelRatio: { value: 1 },
+          uFormDecor: runtime.formDecor,
         },
         transparent: true,
         blending: THREE.AdditiveBlending,
