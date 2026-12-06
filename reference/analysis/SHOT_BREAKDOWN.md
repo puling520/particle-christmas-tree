@@ -8,16 +8,7 @@
 - 编码：HEVC
 - 音频：视频文件包含音轨；网页版本不直接使用视频音轨，改为默认静音的程序化氛围音。
 
-联系表：`reference/analysis/contact-sheet.png`
-
-关键帧：
-
-- `frame_02.jpg`：星空 / 流星
-- `frame_06.jpg`：粒子雨
-- `frame_08.jpg`：爱心形成
-- `frame_14.jpg`：螺旋树体
-- `frame_18.jpg`：树顶星芒、粒子文字
-- `frame_22.jpg`：礼物盒与装饰阶段
+> 本地的联系表（`contact-sheet.png`）与关键帧（`frame_*.jpg`）仅保存在工作区，不提交到公开仓库，以尊重参考视频的版权。下文的画面描述来自对这些本地帧的人工分析。
 
 ## 时间线
 

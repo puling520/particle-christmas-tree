@@ -100,5 +100,4 @@
 - `docs/tree.png`
 - `docs/decoration.png`
 - `docs/ending.png`
-- `reference/analysis/contact-sheet.png`
-- `reference/analysis/frame_*.jpg`
+- 本地参考联系表与关键帧（`reference/analysis/contact-sheet.png`、`frame_*.jpg`，仅本地保留，不提交公开仓库）
