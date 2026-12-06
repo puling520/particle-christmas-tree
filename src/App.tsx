@@ -13,6 +13,7 @@ import { ExperienceControls } from '@/components/ExperienceControls'
 import { LoadingOverlay } from '@/components/LoadingOverlay'
 import { ShareToast } from '@/components/ShareToast'
 import { WebGLFallback } from '@/components/WebGLFallback'
+import { WishAutoPrompt } from '@/components/WishAutoPrompt'
 import { WishBanner } from '@/components/WishBanner'
 import { WishPanel } from '@/components/WishPanel'
 import { getDeviceProfile } from '@/config/experience'
@@ -220,6 +221,7 @@ export default function App() {
           onReady={onReady}
         />
         <UiOverlay />
+        <WishAutoPrompt />
         <WishBanner />
         <StartScreen />
         <ExperienceControls />

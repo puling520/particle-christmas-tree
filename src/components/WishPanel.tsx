@@ -47,7 +47,9 @@ function WishForm({
       <h2 id="wish-panel-title" className="wish-title">
         把你的愿望寄给星星
       </h2>
-      <p className="wish-subtitle">写下名字和愿望，星星会替你收好。</p>
+      <p className="wish-subtitle">
+        写下名字和愿望，填完后点击「寄给星星」，动画会继续。
+      </p>
 
       <label className="wish-field">
         <span>你的名字</span>

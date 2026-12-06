@@ -77,6 +77,10 @@ test('all acts play through to the blessing and replay', async ({ page }, testIn
   await expect(main).toHaveAttribute('data-stage', 'DECORATION', {
     timeout: 6_000,
   })
+  await expect(page.locator('.wish-panel')).toBeVisible({ timeout: 5_000 })
+  await expect(main).toHaveAttribute('data-paused', 'true')
+  await page.getByRole('button', { name: '先不写' }).click()
+  await expect(main).toHaveAttribute('data-paused', 'false')
   await expect(page.locator('.merry-christmas')).toBeVisible()
 
   await expect(main).toHaveAttribute('data-stage', 'OUTRO', {
@@ -105,10 +109,9 @@ test('writes a wish, pauses while typing, and sends it to the stars', async ({ p
   await expect(main).toHaveAttribute('data-stage', 'DECORATION', {
     timeout: 15_000,
   })
-  await page.locator('canvas').click({ position: { x: 640, y: 320 } })
 
   const panel = page.locator('.wish-panel')
-  await expect(panel).toBeVisible()
+  await expect(panel).toBeVisible({ timeout: 5_000 })
   await expect(main).toHaveAttribute('data-paused', 'true')
 
   await panel.locator('input[type=text]').fill('小满')
@@ -256,6 +259,12 @@ test('shows a graceful fallback when WebGL2 is unavailable', async ({ page }) =>
 test('portrait layout keeps the scene inside the viewport', async ({ page }, testInfo) => {
   const errors = collectPageErrors(page)
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'particle-christmas:wish',
+      JSON.stringify({ name: '小满', wish: '愿星光温柔，愿望成真。' }),
+    )
+  })
   await openExperience(page)
   await page.locator('.start-screen').click()
   await page.evaluate(() => {
