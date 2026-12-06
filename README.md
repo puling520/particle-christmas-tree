@@ -23,6 +23,10 @@
 | --- | --- | --- | --- | --- |
 | <img src="docs/theme-aurora.jpg" width="100%" /> | <img src="docs/theme-rose.jpg" width="100%" /> | <img src="docs/theme-midnight.jpg" width="100%" /> | <img src="docs/theme-platinum.jpg" width="100%" /> | <img src="docs/theme-settings.jpg" width="100%" /> |
 
+| 本地照片球 | 分享贺卡（1200×630） |
+| --- | --- |
+| <img src="docs/photo-sphere.jpg" width="100%" /> | <img src="docs/share-card.jpg" width="100%" /> |
+
 ## 效果亮点
 
 - 深蓝黑星空、体积感星云、横向流星与 GPU 粒子雨
@@ -37,6 +41,9 @@
 - 装饰阶段可让同一套粒子在圣诞树、爱心、五角星、雪花、银河、`MERRY CHRISTMAS` 之间连续形变
 - 五套主题（冰蓝 / 极光 / 玫瑰 / 午夜 / 白金），粒子、背景、螺旋光带、金色粒子、树顶星与 UI 强调色同步过渡
 - 开启声音后，Web Audio 频谱实时驱动树体呼吸、粒子尺度、星光与金色粒子的闪烁
+- 本地上传照片生成绕树飞行的「记忆星球」；图片只在本机压缩保存，不上传
+- 自定义祝福与署名，同步到装饰阶段、结尾祝福与分享贺卡
+- 一键保存当前画面 PNG、录制 6 秒 WebM、生成 1200×630 分享贺卡
 - `Merry Christmas` 渐显、结尾祝福与重播
 - 播放 / 暂停 / 重播 / 重置视角 / 声音 / 交互开关
 - 指针局部排斥、点击波纹、拖动视角、受限滚轮缩放
@@ -129,8 +136,12 @@ npx playwright test
 | 点击绕树愿望星 | 打开只读愿望卡片，树顶星光与树体轻微增亮回应 |
 | 形态按钮 | 圣诞树 / 爱心 / 五角星 / 雪花 / 银河 / `MERRY CHRISTMAS` 连续形变 |
 | 「返回」 | 粒子回到圣诞树，恢复故事时间轴 |
-| 右上角调色盘 | 打开主题与音量面板；五套主题平滑换色，刷新后记住选择 |
+| 右上角调色盘 | 打开场景设置；切换主题、音量、照片球、祝福署名与导出 |
 | 音量滑杆 | 开启声音后可调节；音量会保存在本机 |
+| 上传照片 | 本机压缩为最长边 900px 的 JPEG，生成绕树记忆星球 |
+| 保存 PNG | 下载当前 WebGL 画面（含后处理） |
+| 分享贺卡 | 合成当前画面 + 主题 + 祝福 + 署名 + 愿望，下载 1200×630 PNG |
+| 录 6 秒 WebM | `canvas.captureStream()` + `MediaRecorder` 录制当前画面 |
 | 拖动 | 在限定角度内旋转视角 |
 | 滚轮 | 在 0.9–1.12 倍范围内缩放 |
 | 空格 | 暂停 / 继续 |
@@ -187,6 +198,7 @@ src/
     ErrorBoundary.tsx            # 场景错误边界
     FormDock.tsx                 # 六种粒子形态切换
     LoadingOverlay.tsx           # 加载状态
+    SceneSettings.tsx            # 主题 / 音量 / 照片球 / 祝福 / 导出面板
     ShareToast.tsx               # 分享结果提示
     StarHotspot.tsx              # 树顶许愿点击热区
     WishPanel.tsx                # 名字 / 愿望输入框
@@ -200,8 +212,10 @@ src/
     themes.ts                    # 五套主题 token 与 UI 强调色
   hooks/                         # 可见性、reduced-motion、外部状态、指针
   lib/
+    export.ts                    # PNG / WebM / 分享贺卡导出
+    image.ts                     # 本地图片校验、缩放与压缩
     random.ts                    # 确定性随机数
-    share.ts                     # Web Share / 剪贴板分享
+    share.ts                     # Web Share / 剪贴板分享 / 提示事件
     webgl.ts                     # WebGL2 能力检测
   scene/
     geometry/                    # 爱心 / 圣诞树坐标、文字点采样
@@ -217,6 +231,7 @@ src/
     GiftBoxes.tsx                # 礼物盒
     GoldDust.tsx                 # 金色粒子
     ParticleSideText.tsx         # 粒子文字
+    PhotoSphere.tsx              # 本地照片生成的记忆星球
     WishFlight.tsx               # 许愿星光 / 尾迹
     WishOrbitStar.tsx            # 绕树飞行的愿望星
     NebulaBackground.tsx         # 星空背景与星云
@@ -224,6 +239,7 @@ src/
     Experience.tsx               # Canvas 与指针手势入口
   store/
     formStore.ts                 # 形态切换、探索模式暂停 / 恢复
+    personalizationStore.ts      # 祝福 / 署名 / 照片与 localStorage
     themeStore.ts                # 主题切换、颜色补间与持久化
     wishStore.ts                 # 名字 / 愿望状态与 localStorage
   App.tsx                        # 页面流程、键盘快捷键、UI 叠层
@@ -249,6 +265,8 @@ reference/
 - **GPU 交互**：指针和点击只更新少量 uniforms；局部排斥/波纹在顶点着色器中按距离衰减，不遍历 CPU 粒子数组。
 - **音频频谱**：`AnalyserNode` 挂在 master 之后，每帧读取一次 512 点 FFT，平滑为 low / mid / high / energy / peak 五个值，只更新 uniforms；关闭声音时这些值平滑回零。
 - **主题换色**：主题 token 驱动共享 `THREE.Color` 对象与 CSS 变量，GSAP 补间颜色而不是重建材质或粒子；刷新后从 `localStorage` 恢复。
+- **照片球**：上传图片在浏览器内解码，缩放到最长边 900px 并重新编码为 JPEG，再映射到 shader 球体；纹理与材质随替换 / 移除释放。
+- **导出**：Canvas 开启 `preserveDrawingBuffer`，PNG 直接读取 WebGL 最终画面；WebM 通过 `captureStream` 录制；分享贺卡在 1200×630 的 2D Canvas 上合成截图、主题、祝福、署名与愿望。
 - **无逐帧分配**：`useFrame` 中只更新 uniform、缩放与变换；不在渲染循环内创建临时数组或几何体。
 
 ## 性能、无障碍与降级
@@ -344,18 +362,19 @@ GitHub Pages 使用步骤：
 
 ## 验证记录
 
-`npx playwright test` 当前 **10 项通过**：
+`npx playwright test` 当前 **11 项通过**：
 
 1. 开始页出现并启动七个阶段
 2. 从爱心一路播放到结尾祝福与重播
 3. 点击树顶星星写愿望：打开输入框、暂停时间轴、提交后金色星光飞向树梢、提示条与愿望星出现，点击愿望星可重新阅读
 4. 六种粒子形态连续切换，场景只创建一个 Canvas
 5. 五套主题切换生效并持久化；开启声音后频谱能量上升，音量写入本机
-6. 播放 / 暂停 / 交互开关 / 声音 / 拖动 / 滚轮缩放 / 重置视角
-7. 分享按钮复制无参数链接并显示提示
-8. `prefers-reduced-motion` 生效
-9. WebGL2 不可用时的 fallback
-10. 390×844 竖屏布局无横向溢出，爱心与装饰阶段完整可见
+6. 上传照片、修改祝福 / 署名并持久化；下载的 PNG / 贺卡 / WebM 文件签名与体积有效
+7. 播放 / 暂停 / 交互开关 / 声音 / 拖动 / 滚轮缩放 / 重置视角
+8. 分享按钮复制无参数链接并显示提示
+9. `prefers-reduced-motion` 生效
+10. WebGL2 不可用时的 fallback
+11. 390×844 竖屏布局无横向溢出，爱心与装饰阶段完整可见
 
 其他验证：
 
@@ -374,6 +393,10 @@ GitHub Pages 使用步骤：
 - 名字与愿望只保存在当前设备的 `localStorage`，没有后端或公开愿望墙；清理浏览器数据会删除本地愿望。
 - 音频默认静音；频谱分析只在用户主动开启声音后运行。关闭声音时视觉回到默认呼吸节奏。
 - 主题会改变粒子、背景、螺旋光带、金色粒子与树顶星的颜色；礼物盒保留参考视频中的固定彩色外观。
+- 照片只保存在本机 `localStorage`；源图上限 14MB，处理后会缩放到最长边 900px。清理浏览器数据会移除照片。
+- WebM 录制依赖 `MediaRecorder` 与 `canvas.captureStream()`；不支持时按钮会禁用。录制分辨率为当前画布分辨率。
+- 「分享贺卡」生成并下载图片文件，不会自动发布到社交平台；链接分享仍使用右上角的分享按钮。
+- 「保存 PNG」捕获 WebGL 场景本身，DOM 祝福文案和控件不会进入图片；需要带文字的画面请使用「分享贺卡」。
 - 依赖 WebGL2；不支持时显示 fallback。
 - 真实移动设备上的帧率仍需在目标机型上采样。
 - GitHub Pages 站点是公开的；参考视频与提取帧因第三方版权原因未提交到公开仓库。

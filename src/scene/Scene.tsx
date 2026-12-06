@@ -13,6 +13,7 @@ import { MeteorShower } from '@/scene/MeteorShower'
 import { NebulaBackground } from '@/scene/NebulaBackground'
 import { ParticleRain } from '@/scene/ParticleRain'
 import { ParticleSideText } from '@/scene/ParticleSideText'
+import { PhotoSphere } from '@/scene/PhotoSphere'
 import { PointerInteraction } from '@/scene/PointerInteraction'
 import { Starfield } from '@/scene/Starfield'
 import { TopStar } from '@/scene/TopStar'
@@ -66,6 +67,7 @@ export function Scene({ profile, onReady, reducedMotion }: SceneProps) {
       <GiftBoxes />
       <GoldDust count={profile.goldCount} portrait={profile.isMobile} />
       <ParticleSideText enabled={!profile.isMobile} />
+      <PhotoSphere />
       <WishFlight />
       <WishOrbitStar />
       <PointerInteraction />

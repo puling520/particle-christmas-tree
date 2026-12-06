@@ -110,13 +110,32 @@
 - [x] Playwright：主题切换、持久化、音频能量上升、音量保存。
 - [x] 五套主题与设置面板真实浏览器截图（`docs/theme-*.jpg`）。
 
+## V2 Phase 5 --- 照片球与个人化
+
+- [x] 本地上传照片，浏览器内校验格式与 14MB 上限。
+- [x] 最长边 900px、JPEG 0.84 压缩，避免塞满存储。
+- [x] 照片映射到绕树飞行的记忆星球，带主题色光环与呼吸浮动。
+- [x] 替换 / 移除照片，纹理与材质正确释放。
+- [x] 自定义祝福（48 字）与署名（20 字），同步到装饰文案、结尾祝福。
+- [x] 祝福 / 署名 / 照片持久化到本机，刷新后恢复。
+- [x] 照片球只在树出现后显示，形态探索时自动淡出。
+
+## V2 Phase 6 --- 导出与分享
+
+- [x] 保存当前 WebGL 画面 PNG（含后处理）。
+- [x] `canvas.captureStream()` + `MediaRecorder` 录制 6 秒 WebM，检测编码支持。
+- [x] 1200×630 分享贺卡：画面 + 主题 + 祝福 + 署名 + 愿望 + 日期。
+- [x] 导出文件名包含主题与日期。
+- [x] 导出过程不改变时间轴；失败时通过 share toast 提示。
+- [x] Playwright：上传 / 持久化、PNG 签名、贺卡 PNG 签名、WebM EBML 签名。
+
 ## 实际验收命令与结果
 
 | 命令 | 结果 |
 | --- | --- |
 | `npm run lint` | 通过，0 error / 0 warning |
 | `npm run build` | 通过，`dist/` 生成成功 |
-| `npx playwright test` | 10 passed（桌面、移动、形态切换、主题 / 音频、许愿 / 阅读、控制、分享、重播、WebGL fallback、reduced-motion） |
+| `npx playwright test` | 11 passed（桌面、移动、形态切换、主题 / 音频、许愿 / 阅读、照片球、PNG / 贺卡 / WebM 导出、控制、分享、重播、WebGL fallback、reduced-motion） |
 | GitHub Actions `Deploy to GitHub Pages` | 成功，线上站点可访问 |
 | `npm run preview` + 浏览器检查 | 生产构建可加载，无控制台错误 |
 | 性能采样 | RTX 5060 / Chrome headless：1920×1080 与 390×844@2x 均约 240 rAF/s，最差帧约 5.1 ms（无头环境不锁垂直同步，数值用于回归对比，不代表真实显示器结果） |
@@ -135,6 +154,10 @@
 10. 愿望星热区通过屏幕投影跟随 3D 星体；极窄屏幕下表单位置仍以 3D 实际投影为准。
 11. 音频必须由用户主动开启；刷新后即使记住开关状态，也需一次点击 / 按键手势才能恢复播放。
 12. 主题不改变礼物盒的固定彩色外观，以保留参考视频的装饰识别度。
+13. 照片与贺卡文字保存在本机 `localStorage`；清理浏览器数据会丢失。
+14. WebM 依赖 `MediaRecorder` / `captureStream`，Safari 等浏览器可能不支持，按钮会自动禁用。
+15. 分享贺卡为 PNG 下载，不会自动发布到社交平台；「保存 PNG」只含 WebGL 场景，不含 DOM 文案。
+16. 电影级 DOF、极光带 shader 与时间轴运镜属于 Phase 4，本轮未实现。
 
 ## 截图
 
@@ -146,4 +169,5 @@
 - `docs/form-*.jpg`
 - `docs/wish-orbit.jpg`、`docs/wish-read.jpg`
 - `docs/theme-*.jpg`、`docs/theme-settings.jpg`
+- `docs/photo-sphere.jpg`、`docs/share-card.jpg`
 - 本地参考联系表与关键帧（`reference/analysis/contact-sheet.png`、`frame_*.jpg`，仅本地保留，不提交公开仓库）

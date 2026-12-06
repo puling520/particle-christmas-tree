@@ -24,7 +24,9 @@
 - Phase 1 多形态粒子系统：已完成，通过 lint / build / Playwright 与浏览器截图。
 - Phase 2 完整许愿流程：已完成，通过 lint / build / Playwright 与浏览器截图。
 - Phase 3 Web Audio 频谱分析与五套主题：已完成，通过 lint / build / Playwright 与浏览器截图。
-- 下一步：Phase 4 电影级视觉与场景层次。
+- Phase 5 照片球与个人化：已完成，通过 lint / build / Playwright 与浏览器截图。
+- Phase 6 PNG / WebM / 分享贺卡：已完成，通过文件签名与体积验证。
+- 下一步：Phase 4 电影级视觉（DOF、极光带、运镜）与 Phase 7 性能回归。
 
 ## Phase 0 —— 审计与设计
 

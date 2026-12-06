@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { experienceController } from '@/animation/ExperienceController'
 import { ambientAudio } from '@/audio/AmbientAudio'
-import { THEMES, type ThemeId } from '@/config/themes'
+import { SceneSettings } from '@/components/SceneSettings'
 import { useAmbientAudio } from '@/hooks/useAmbientAudio'
 import { useExperienceSnapshot } from '@/hooks/useExperienceSnapshot'
-import { useThemeStore } from '@/hooks/useThemeStore'
 import { shareExperience } from '@/lib/share'
-import { themeStore } from '@/store/themeStore'
 
 function PlayIcon({ paused }: { paused: boolean }) {
   return paused ? (
@@ -153,8 +151,7 @@ function SoundIcon({ enabled }: { enabled: boolean }) {
 
 export function ExperienceControls() {
   const { started, paused, finished, interactionEnabled } = useExperienceSnapshot()
-  const { enabled: audioEnabled, volume } = useAmbientAudio()
-  const activeTheme = useThemeStore()
+  const { enabled: audioEnabled } = useAmbientAudio()
   const [audioBusy, setAudioBusy] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
 
@@ -256,72 +253,7 @@ export function ExperienceControls() {
       </button>
     </div>
 
-    {panelOpen ? (
-      <div
-        id="scene-settings"
-        className="scene-settings"
-        role="dialog"
-        aria-label="主题与音量"
-      >
-        <div className="scene-settings-head">
-          <span>场景设置</span>
-          <button
-            type="button"
-            className="scene-settings-close"
-            onClick={() => setPanelOpen(false)}
-            aria-label="关闭场景设置"
-          >
-            ×
-          </button>
-        </div>
-
-        <p className="scene-settings-label">主题</p>
-        <div className="theme-list">
-          {THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              className={`theme-option ${activeTheme === theme.id ? 'is-active' : ''}`}
-              onClick={() => themeStore.select(theme.id as ThemeId)}
-              aria-pressed={activeTheme === theme.id}
-              data-theme-id={theme.id}
-            >
-              <span
-                className="theme-swatch"
-                style={{ background: theme.swatch }}
-                aria-hidden="true"
-              />
-              <span className="theme-copy">
-                <span className="theme-name">{theme.label}</span>
-                <span className="theme-caption">{theme.caption}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <p className="scene-settings-label">音量</p>
-        <div className="scene-volume">
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
-            value={Math.round(volume * 100)}
-            onChange={(event) =>
-              ambientAudio.setVolume(Number(event.target.value) / 100)
-            }
-            aria-label="音量"
-            disabled={!audioEnabled}
-          />
-          <span>{Math.round(volume * 100)}%</span>
-        </div>
-        <p className="scene-settings-note">
-          {audioEnabled
-            ? '频谱正驱动粒子呼吸、树体与星光闪烁。'
-            : '开启声音后，粒子会随氛围音乐呼吸。'}
-        </p>
-      </div>
-    ) : null}
+    {panelOpen ? <SceneSettings onClose={() => setPanelOpen(false)} /> : null}
     </>
   )
 }

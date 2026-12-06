@@ -34,7 +34,7 @@ async function copyText(text: string) {
   }
 }
 
-function announce(message: string) {
+export function announce(message: string) {
   window.dispatchEvent(new CustomEvent(SHARE_EVENT, { detail: message }))
 }
 

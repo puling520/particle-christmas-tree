@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 declare global {
@@ -15,6 +16,13 @@ declare global {
         interactionEnabled: boolean
       }
       getView: () => { yaw: number; pitch: number; zoom: number }
+      getAudioLevels: () => {
+        low: number
+        mid: number
+        high: number
+        energy: number
+        peak: number
+      }
     }
   }
 }
@@ -209,6 +217,98 @@ test('switches themes and reacts to ambient audio', async ({ page }) => {
     timeout: 20_000,
   })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora')
+  expect(errors).toEqual([])
+})
+
+test('personalizes the photo sphere and exports PNG, card and WebM', async ({
+  page,
+}) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+  await page.evaluate(() => {
+    window.__CHRISTMAS_TREE__.setSpeed(1)
+    window.__CHRISTMAS_TREE__.seek(17.4)
+  })
+
+  await page.getByRole('button', { name: '主题与音量' }).click()
+  const photoInput = page.locator('input[type=file]')
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  await photoInput.setInputFiles({
+    name: 'memory.png',
+    mimeType: 'image/png',
+    buffer: pixel,
+  })
+  await expect(page.locator('.scene-photo-preview')).toBeVisible()
+
+  const fields = page.locator('.scene-field input')
+  await fields.nth(0).fill('愿这棵树照亮你的冬夜')
+  await fields.nth(1).fill('WQ')
+  await page.getByRole('button', { name: '关闭场景设置' }).click()
+
+  await expect(page.locator('.merry-sub')).toHaveText('愿这棵树照亮你的冬夜')
+  await expect(page.locator('.outro-signature')).toHaveText('— WQ')
+
+  await page.getByRole('button', { name: '主题与音量' }).click()
+
+  const pngPromise = page.waitForEvent('download', { timeout: 15_000 })
+  await page.getByRole('button', { name: '保存 PNG' }).click()
+  const png = await pngPromise
+  expect(png.suggestedFilename()).toMatch(
+    /^particle-christmas-[a-z]+-\d{8}\.png$/,
+  )
+  const pngPath = await png.path()
+  expect(pngPath).toBeTruthy()
+  if (pngPath) {
+    const buffer = await readFile(pngPath)
+    expect(buffer.byteLength).toBeGreaterThan(10_000)
+    expect(buffer.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+  }
+
+  const cardPromise = page.waitForEvent('download', { timeout: 15_000 })
+  await page.getByRole('button', { name: '分享贺卡' }).click()
+  const card = await cardPromise
+  expect(card.suggestedFilename()).toMatch(/^particle-christmas-card-\d{8}\.png$/)
+  const cardPath = await card.path()
+  expect(cardPath).toBeTruthy()
+  if (cardPath) {
+    const buffer = await readFile(cardPath)
+    expect(buffer.byteLength).toBeGreaterThan(20_000)
+    expect(buffer.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+  }
+
+  const canRecord = await page.evaluate(
+    () =>
+      typeof MediaRecorder !== 'undefined' &&
+      typeof HTMLCanvasElement.prototype.captureStream === 'function',
+  )
+  if (canRecord) {
+    const webmPromise = page.waitForEvent('download', { timeout: 25_000 })
+    await page.getByRole('button', { name: '录 6 秒 WebM' }).click()
+    const webm = await webmPromise
+    expect(webm.suggestedFilename()).toMatch(/\.webm$/)
+    const webmPath = await webm.path()
+    expect(webmPath).toBeTruthy()
+    if (webmPath) {
+      const buffer = await readFile(webmPath)
+      expect(buffer.byteLength).toBeGreaterThan(20_000)
+      expect(buffer.subarray(0, 4).toString('hex')).toBe('1a45dfa3')
+    }
+  }
+
+  await page.reload()
+  await expect(page.locator('main')).toHaveAttribute('data-ready', 'true', {
+    timeout: 20_000,
+  })
+  await page.locator('.start-screen').click()
+  await page.getByRole('button', { name: '主题与音量' }).click()
+  await expect(page.locator('.scene-photo-preview')).toBeVisible()
+  await expect(page.locator('.scene-field input').nth(0)).toHaveValue(
+    '愿这棵树照亮你的冬夜',
+  )
   expect(errors).toEqual([])
 })
 

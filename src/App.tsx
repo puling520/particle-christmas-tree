@@ -22,10 +22,12 @@ import { WishStarButton } from '@/components/WishStarButton'
 import { getDeviceProfile } from '@/config/experience'
 import { useExperienceSnapshot } from '@/hooks/useExperienceSnapshot'
 import { useFormStore } from '@/hooks/useFormStore'
+import { usePersonalization } from '@/hooks/usePersonalization'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useWishStore } from '@/hooks/useWishStore'
 import { shareExperience } from '@/lib/share'
 import { supportsWebGL2 } from '@/lib/webgl'
+import { DEFAULT_BLESSING } from '@/store/personalizationStore'
 import { wishStore } from '@/store/wishStore'
 import { Experience } from '@/scene/Experience'
 import { runtime } from '@/scene/runtime'
@@ -55,6 +57,8 @@ function UiOverlay() {
   const { stage, finished, started, paused } = useExperienceSnapshot()
   const { panelOpen, submitted } = useWishStore()
   const { explore } = useFormStore()
+  const { blessing, signature } = usePersonalization()
+  const shownBlessing = blessing.trim() || DEFAULT_BLESSING
   const decorationRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLButtonElement>(null)
   const outroRef = useRef<HTMLDivElement>(null)
@@ -119,13 +123,16 @@ function UiOverlay() {
 
       <div ref={decorationRef} className="decoration-copy">
         <p className="merry-christmas">Merry Christmas</p>
-        <p className="merry-sub">愿你的每一个愿望，都被星光温柔听见</p>
+        <p className="merry-sub">{shownBlessing}</p>
       </div>
 
       <div ref={outroRef} className="outro-copy">
         <p className="outro-title">愿望会被星星听见</p>
         <p className="outro-script">Merry Christmas &amp; Happy New Year</p>
-        <p className="outro-note">愿这棵由光组成的树，陪你度过温柔的冬夜。</p>
+        <p className="outro-note">{shownBlessing}</p>
+        {signature.trim() ? (
+          <p className="outro-signature">— {signature.trim()}</p>
+        ) : null}
         <div className="outro-actions">
           <button
             type="button"

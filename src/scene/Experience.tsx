@@ -124,6 +124,7 @@ export function Experience({ profile, reducedMotion, onReady }: ExperienceProps)
           powerPreference: 'high-performance',
           stencil: false,
           depth: true,
+          preserveDrawingBuffer: true,
         }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping

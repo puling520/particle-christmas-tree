@@ -714,6 +714,16 @@ button {
     0 0 44px rgba(102, 159, 255, 0.45);
 }
 
+.outro-signature {
+  margin: 6px 0 0;
+  color: rgba(255, 231, 195, 0.46);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 0.6rem;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+}
+
 .outro-note {
   margin: 19px 0 0;
   color: rgba(192, 219, 255, 0.55);
@@ -1040,6 +1050,135 @@ button {
   font-weight: 300;
   line-height: 1.7;
   letter-spacing: 0.06em;
+}
+
+.scene-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scene-photo-preview,
+.scene-photo-empty {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(190, 221, 255, 0.22);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.35);
+}
+
+.scene-photo-empty {
+  display: grid;
+  place-items: center;
+  background: rgba(115, 163, 235, 0.08);
+  color: rgba(197, 224, 255, 0.3);
+  font-size: 0.62rem;
+}
+
+.scene-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.scene-chip {
+  padding: 5px 10px;
+  border: 1px solid var(--theme-accent-soft, rgba(208, 234, 255, 0.22));
+  border-radius: 999px;
+  background: rgba(88, 139, 226, 0.1);
+  color: rgba(224, 241, 255, 0.76);
+  font-family: inherit;
+  font-size: 0.48rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.scene-chip:hover,
+.scene-chip:focus-visible {
+  border-color: var(--theme-accent, rgba(217, 239, 255, 0.5));
+  background: var(--theme-accent-soft, rgba(216, 236, 255, 0.2));
+  color: #ffffff;
+  outline: none;
+}
+
+.scene-chip:disabled {
+  cursor: wait;
+  opacity: 0.4;
+}
+
+.scene-chip.is-quiet {
+  border-color: rgba(184, 214, 252, 0.14);
+  background: transparent;
+  color: rgba(190, 216, 250, 0.45);
+}
+
+.scene-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 7px;
+}
+
+.scene-field span {
+  color: rgba(175, 205, 245, 0.42);
+  font-size: 0.45rem;
+  letter-spacing: 0.12em;
+}
+
+.scene-field input {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid rgba(169, 205, 255, 0.14);
+  border-radius: 7px;
+  background: rgba(3, 9, 20, 0.46);
+  color: rgba(232, 244, 255, 0.9);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 0.6rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  outline: none;
+}
+
+.scene-field input::placeholder {
+  color: rgba(170, 200, 240, 0.24);
+}
+
+.scene-field input:focus {
+  border-color: var(--theme-accent-soft, rgba(208, 234, 255, 0.34));
+}
+
+.scene-reset {
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(175, 205, 245, 0.36);
+  font-family: inherit;
+  font-size: 0.46rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.scene-reset:hover,
+.scene-reset:focus-visible {
+  color: var(--theme-accent, rgba(224, 241, 255, 0.8));
+  outline: none;
+}
+
+.scene-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 /* -------------------------------------------------------------------------- */
