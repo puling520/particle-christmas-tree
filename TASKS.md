@@ -69,7 +69,7 @@
 - [x] `prefers-reduced-motion`。
 - [x] 低性能设备降级和 WebGL fallback。
 - [x] 一键分享（Web Share / 剪贴板）与社交预览元数据。
-- [x] Playwright 核心流程测试（V1 基线 8 项，V2 扩展到 10 项）。
+- [x] Playwright 核心流程测试（V1 基线 8 项，V2 扩展到 11 项）。
 - [x] lint/typecheck/build 全通过。
 - [x] README、`.env.example`、`.gitignore` 完整。
 - [x] 本地预览生产构建。
@@ -138,7 +138,7 @@
 | `npx playwright test` | 11 passed（桌面、移动、形态切换、主题 / 音频、许愿 / 阅读、照片球、PNG / 贺卡 / WebM 导出、控制、分享、重播、WebGL fallback、reduced-motion） |
 | GitHub Actions `Deploy to GitHub Pages` | 成功，线上站点可访问 |
 | `npm run preview` + 浏览器检查 | 生产构建可加载，无控制台错误 |
-| 性能采样 | RTX 5060 / Chrome headless：1920×1080 与 390×844@2x 均约 240 rAF/s，最差帧约 5.1 ms（无头环境不锁垂直同步，数值用于回归对比，不代表真实显示器结果） |
+| 性能采样（V2） | RTX 5060 / Chrome headless：1920×1080 约 235 rAF/s（p95 4.3 ms），390×844@2x 约 199 rAF/s（p95 8.4 ms）；含音频分析采样与 preserveDrawingBuffer，无头环境不锁垂直同步，数值用于回归对比 |
 
 ## 已知限制
 
