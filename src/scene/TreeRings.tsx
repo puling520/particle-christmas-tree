@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
-import { PALETTE, SPIRAL } from '@/config/experience'
+import { SPIRAL } from '@/config/experience'
 import { mulberry32 } from '@/lib/random'
 import { runtime } from '@/scene/runtime'
 import {
@@ -14,6 +14,8 @@ const glintVertexShader = /* glsl */ `
   uniform float uOpacity;
   uniform float uPixelRatio;
   uniform float uFormDecor;
+  uniform float uAudioHigh;
+  uniform vec3 uTint;
 
   attribute float aSize;
   attribute float aPhase;
@@ -27,11 +29,14 @@ const glintVertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float twinkle = 0.55 + 0.45 * sin(uTime * 2.1 + aPhase * 6.283);
-    gl_PointSize = aSize * twinkle * uPixelRatio * (285.0 / max(0.1, -mvPosition.z));
+    float audioBoost = 1.0 + uAudioHigh * 0.4;
+    gl_PointSize = aSize * twinkle * audioBoost * uPixelRatio * (285.0 / max(0.1, -mvPosition.z));
     gl_PointSize = clamp(gl_PointSize, 0.65 * uPixelRatio, 12.0 * uPixelRatio);
 
-    vColor = mix(vec3(0.72, 0.88, 1.0), vec3(1.0, 0.78, 0.38), aGold);
-    vAlpha = uOpacity * uFormDecor * (0.4 + twinkle * 0.6);
+    vec3 base = mix(vec3(0.72, 0.88, 1.0), vec3(1.0, 0.78, 0.38), aGold);
+    float baseLuma = dot(base, vec3(0.299, 0.587, 0.114));
+    vColor = mix(base, vec3(baseLuma) * uTint * 1.3, 0.72);
+    vAlpha = uOpacity * uFormDecor * (0.4 + twinkle * 0.6) * audioBoost;
   }
 `
 
@@ -87,12 +92,11 @@ export function TreeRings() {
         uOpacity: runtime.rings,
         uDim: { value: portrait ? 0.68 : 1 },
         uFormDecor: runtime.formDecor,
-        uColor: {
-          value: new THREE.Color(PALETTE.ice).multiplyScalar(1.75),
-        },
-        uGold: {
-          value: new THREE.Color(PALETTE.gold).multiplyScalar(1.35),
-        },
+        uColor: { value: runtime.theme.spiral },
+        uGold: { value: runtime.theme.spiralGold },
+        uAudioLow: runtime.audioLow,
+        uAudioHigh: runtime.audioHigh,
+        uAudioEnergy: runtime.audioEnergy,
       },
       transparent: true,
       blending: THREE.AdditiveBlending,
@@ -144,6 +148,8 @@ export function TreeRings() {
         uOpacity: runtime.rings,
         uPixelRatio: { value: 1 },
         uFormDecor: runtime.formDecor,
+        uAudioHigh: runtime.audioHigh,
+        uTint: { value: runtime.theme.tint },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,

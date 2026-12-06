@@ -5,6 +5,10 @@ export const goldVertexShader = /* glsl */ `
   uniform float uPixelRatio;
   uniform float uMotion;
   uniform float uFormDecor;
+  uniform float uAudioHigh;
+  uniform float uAudioEnergy;
+  uniform float uAudioPeak;
+  uniform vec3 uTint;
 
   attribute float aSize;
   attribute float aPhase;
@@ -31,12 +35,15 @@ export const goldVertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float twinkle = 0.5 + 0.5 * sin(uTime * aSpeed + aPhase * TAU);
+    float audioBoost =
+      1.0 + uAudioHigh * 0.55 + uAudioEnergy * 0.3 + uAudioPeak * 0.7;
     float size = aSize * (0.65 + 0.55 * twinkle) * (1.0 + uWish * 0.6);
+    size *= audioBoost;
     gl_PointSize = size * uPixelRatio * (285.0 / max(0.1, -mvPosition.z));
     gl_PointSize = clamp(gl_PointSize, 0.65 * uPixelRatio, 18.0 * uPixelRatio);
 
-    vColor = aColor * (0.8 + twinkle * 0.85 + uWish * 0.6);
-    vAlpha = uGold * uFormDecor * (0.45 + twinkle * 0.75);
+    vColor = aColor * uTint * (0.8 + twinkle * 0.85 + uWish * 0.6);
+    vAlpha = uGold * uFormDecor * (0.45 + twinkle * 0.75) * audioBoost;
     vSparkle = step(0.075, aSize);
   }
 `

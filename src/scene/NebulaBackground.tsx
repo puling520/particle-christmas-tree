@@ -12,6 +12,12 @@ export function NebulaBackground() {
     () => ({
       uTime: runtime.time,
       uIntro: runtime.intro,
+      uAudioLow: runtime.audioLow,
+      uDeep: { value: runtime.theme.deep },
+      uUpper: { value: runtime.theme.upper },
+      uNebula: { value: runtime.theme.nebula },
+      uGlow: { value: runtime.theme.glow },
+      uViolet: { value: runtime.theme.violet },
     }),
     [],
   )

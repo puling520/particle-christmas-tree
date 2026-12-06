@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
+import { ambientAudio } from '@/audio/AmbientAudio'
 import type { DeviceProfile } from '@/config/experience'
 import { runtime } from '@/scene/runtime'
 import { CameraRig } from '@/scene/CameraRig'
@@ -22,6 +23,13 @@ import { WishOrbitStar } from '@/scene/WishOrbitStar'
 function SceneClock() {
   useFrame((_, delta) => {
     runtime.time.value += Math.min(delta, 0.05)
+
+    const levels = ambientAudio.sample()
+    runtime.audioLow.value = levels.low
+    runtime.audioMid.value = levels.mid
+    runtime.audioHigh.value = levels.high
+    runtime.audioEnergy.value = levels.energy
+    runtime.audioPeak.value = levels.peak
   })
   return null
 }

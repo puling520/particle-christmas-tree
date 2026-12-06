@@ -69,7 +69,7 @@
 - [x] `prefers-reduced-motion`。
 - [x] 低性能设备降级和 WebGL fallback。
 - [x] 一键分享（Web Share / 剪贴板）与社交预览元数据。
-- [x] Playwright 核心流程测试（8 项通过）。
+- [x] Playwright 核心流程测试（V1 基线 8 项，V2 扩展到 10 项）。
 - [x] lint/typecheck/build 全通过。
 - [x] README、`.env.example`、`.gitignore` 完整。
 - [x] 本地预览生产构建。
@@ -98,13 +98,25 @@
 - [x] 阅读愿望时 `runtime.wish` 脉冲驱动树顶星与粒子增亮。
 - [x] 提交后主时间轴自动继续，探索形态下隐藏故事文案。
 
+## V2 Phase 3 --- 音频频谱与五主题
+
+- [x] `AmbientAudio` master 后接入 `AnalyserNode`（512 点 FFT）。
+- [x] 输出平滑后的 low / mid / high / energy / peak，关闭声音时回到零。
+- [x] 频谱驱动树体呼吸、粒子尺度、螺旋光带、金色粒子与树顶星闪烁。
+- [x] 右上角场景设置面板：五套主题 + 音量滑杆。
+- [x] 冰蓝 / 极光 / 玫瑰 / 午夜 / 白金主题，粒子、背景、光带、树顶星与 UI 强调色过渡。
+- [x] 主题与音量 / 声音开关持久化到本机。
+- [x] 刷新后主题恢复；声音在下一次用户手势时恢复（遵守自动播放策略）。
+- [x] Playwright：主题切换、持久化、音频能量上升、音量保存。
+- [x] 五套主题与设置面板真实浏览器截图（`docs/theme-*.jpg`）。
+
 ## 实际验收命令与结果
 
 | 命令 | 结果 |
 | --- | --- |
 | `npm run lint` | 通过，0 error / 0 warning |
 | `npm run build` | 通过，`dist/` 生成成功 |
-| `npx playwright test` | 9 passed（桌面、移动、形态切换、许愿 / 阅读、控制、分享、重播、WebGL fallback、reduced-motion） |
+| `npx playwright test` | 10 passed（桌面、移动、形态切换、主题 / 音频、许愿 / 阅读、控制、分享、重播、WebGL fallback、reduced-motion） |
 | GitHub Actions `Deploy to GitHub Pages` | 成功，线上站点可访问 |
 | `npm run preview` + 浏览器检查 | 生产构建可加载，无控制台错误 |
 | 性能采样 | RTX 5060 / Chrome headless：1920×1080 与 390×844@2x 均约 240 rAF/s，最差帧约 5.1 ms（无头环境不锁垂直同步，数值用于回归对比，不代表真实显示器结果） |
@@ -121,6 +133,8 @@
 8. 名字 / 愿望仅保存在本机 `localStorage`，没有后端、账户系统或公开愿望墙；清理浏览器存储会删除本地愿望。
 9. 形态切换目前只在装饰 / 结尾阶段开放，避免探索模式与前置剧情阶段争抢粒子状态。
 10. 愿望星热区通过屏幕投影跟随 3D 星体；极窄屏幕下表单位置仍以 3D 实际投影为准。
+11. 音频必须由用户主动开启；刷新后即使记住开关状态，也需一次点击 / 按键手势才能恢复播放。
+12. 主题不改变礼物盒的固定彩色外观，以保留参考视频的装饰识别度。
 
 ## 截图
 
@@ -129,4 +143,7 @@
 - `docs/tree.png`
 - `docs/decoration.png`
 - `docs/ending.png`
+- `docs/form-*.jpg`
+- `docs/wish-orbit.jpg`、`docs/wish-read.jpg`
+- `docs/theme-*.jpg`、`docs/theme-settings.jpg`
 - 本地参考联系表与关键帧（`reference/analysis/contact-sheet.png`、`frame_*.jpg`，仅本地保留，不提交公开仓库）

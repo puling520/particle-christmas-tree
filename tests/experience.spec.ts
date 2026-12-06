@@ -165,6 +165,53 @@ test('switches particle forms without rebuilding the scene', async ({ page }) =>
   expect(errors).toEqual([])
 })
 
+test('switches themes and reacts to ambient audio', async ({ page }) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+
+  await page.getByRole('button', { name: '主题与音量' }).click()
+  const aurora = page.locator('.theme-option[data-theme-id="aurora"]')
+  await aurora.click()
+  await expect(aurora).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora')
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('particle-christmas:theme')),
+    )
+    .toBe('aurora')
+
+  await page.getByRole('button', { name: '开启声音' }).click()
+  await expect(
+    page.getByRole('button', { name: '关闭声音' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => window.__CHRISTMAS_TREE__.getAudioLevels().energy),
+      { timeout: 8_000 },
+    )
+    .toBeGreaterThan(0.02)
+
+  const slider = page.getByRole('slider', { name: '音量' })
+  await slider.fill('35')
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const raw = localStorage.getItem('particle-christmas:audio')
+        return raw ? (JSON.parse(raw) as { volume?: number }).volume : null
+      }),
+    )
+    .toBe(0.35)
+
+  await page.reload()
+  await expect(page.locator('main')).toHaveAttribute('data-ready', 'true', {
+    timeout: 20_000,
+  })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora')
+  expect(errors).toEqual([])
+})
+
 test('playback, interaction, view and sound controls work', async ({ page }) => {
   const errors = collectPageErrors(page)
   await openExperience(page)

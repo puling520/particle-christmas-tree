@@ -845,6 +845,204 @@ button {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Scene settings: theme + volume                                              */
+/* -------------------------------------------------------------------------- */
+
+.scene-settings {
+  position: absolute;
+  top: clamp(58px, 8vh, 72px);
+  right: clamp(12px, 2vw, 24px);
+  z-index: 7;
+  width: 224px;
+  max-height: calc(100vh - 96px);
+  padding: 14px 14px 15px;
+  overflow-y: auto;
+  border: 1px solid rgba(176, 211, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(4, 11, 25, 0.86);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.4),
+    inset 0 0 30px rgba(107, 164, 255, 0.03);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+  animation: settings-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.scene-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(219, 236, 255, 0.72);
+  font-size: 0.62rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+}
+
+.scene-settings-close {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(200, 223, 255, 0.5);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.scene-settings-close:hover,
+.scene-settings-close:focus-visible {
+  background: rgba(108, 160, 255, 0.14);
+  color: #f2f9ff;
+  outline: none;
+}
+
+.scene-settings-label {
+  margin: 13px 0 6px;
+  color: rgba(169, 204, 250, 0.4);
+  font-size: 0.5rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(206, 228, 255, 0.6);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.theme-option:hover,
+.theme-option:focus-visible {
+  border-color: rgba(186, 219, 255, 0.18);
+  background: rgba(86, 137, 219, 0.12);
+  color: #eef8ff;
+  outline: none;
+}
+
+.theme-option.is-active {
+  border-color: var(--theme-accent-soft, rgba(216, 236, 255, 0.2));
+  background: var(--theme-accent-soft, rgba(216, 236, 255, 0.2));
+  color: #ffffff;
+}
+
+.theme-swatch {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+}
+
+.theme-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-name {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.theme-caption {
+  color: rgba(188, 212, 245, 0.32);
+  font-size: 0.42rem;
+  letter-spacing: 0.12em;
+}
+
+.theme-option.is-active .theme-caption {
+  color: rgba(234, 246, 255, 0.58);
+}
+
+.scene-volume {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.scene-volume input {
+  width: 100%;
+  height: 3px;
+  min-width: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: rgba(171, 207, 255, 0.18);
+  cursor: pointer;
+  accent-color: var(--theme-accent, #d8ecff);
+}
+
+.scene-volume input::-webkit-slider-thumb {
+  width: 11px;
+  height: 11px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--theme-accent, #d8ecff);
+  box-shadow: 0 0 8px rgba(180, 220, 255, 0.5);
+}
+
+.scene-volume input:disabled {
+  cursor: not-allowed;
+  opacity: 0.32;
+}
+
+.scene-volume span {
+  width: 32px;
+  flex: 0 0 auto;
+  color: rgba(208, 229, 255, 0.55);
+  font-size: 0.52rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+.scene-settings-note {
+  margin: 11px 0 0;
+  color: rgba(178, 207, 246, 0.34);
+  font-size: 0.48rem;
+  font-weight: 300;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Particle form dock                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -909,10 +1107,10 @@ button {
 }
 
 .form-button.is-active {
-  border-color: rgba(210, 234, 255, 0.4);
+  border-color: var(--theme-accent-soft, rgba(210, 234, 255, 0.4));
   background:
-    linear-gradient(135deg, rgba(117, 174, 255, 0.28), rgba(255, 213, 138, 0.12));
-  color: #ffffff;
+    linear-gradient(135deg, var(--theme-accent-soft, rgba(117, 174, 255, 0.28)), rgba(255, 213, 138, 0.1));
+  color: var(--theme-accent, #ffffff);
   box-shadow:
     0 0 16px rgba(112, 173, 255, 0.18),
     inset 0 0 12px rgba(169, 213, 255, 0.08);
@@ -1001,7 +1199,7 @@ button {
 }
 
 .control-button.is-active {
-  color: #e2f4ff;
+  color: var(--theme-accent, #e2f4ff);
   background: rgba(94, 153, 255, 0.18);
   box-shadow: inset 0 0 14px rgba(144, 194, 255, 0.08);
 }

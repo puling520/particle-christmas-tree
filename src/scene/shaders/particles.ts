@@ -10,6 +10,13 @@ export const mainParticleVertexShader = /* glsl */ `
   uniform float uWish;
   uniform float uIntensity;
   uniform float uMotion;
+  uniform float uAudioLow;
+  uniform float uAudioMid;
+  uniform float uAudioHigh;
+  uniform float uAudioEnergy;
+  uniform float uAudioPeak;
+  uniform vec3 uTint;
+  uniform float uTintMix;
   uniform vec3 uPointer;
   uniform float uPointerStrength;
   uniform vec3 uClickOrigin;
@@ -71,6 +78,7 @@ export const mainParticleVertexShader = /* glsl */ `
     pos.x += sway;
     pos.z += cos(uTime * 0.48 + pos.y * 1.08 + aPhase * TAU) * 0.022 * treeT * uMotion;
     float treeBreathe = 1.0 + sin(uTime * 0.42) * 0.006 * treeT * uMotion;
+    treeBreathe *= 1.0 + (uAudioLow * 0.026 + uAudioEnergy * 0.01) * treeT * uMotion;
     pos.xz *= treeBreathe;
 
     // A barely perceptible turn makes the spiral branches feel alive.
@@ -102,6 +110,11 @@ export const mainParticleVertexShader = /* glsl */ `
     pos.x += sin(uTime * 0.68 + aPhase * TAU + pos.y * 0.7) * 0.018 * formMotion;
     pos.y += cos(uTime * 0.57 + aPhase * TAU + pos.x * 0.5) * 0.013 * formMotion;
 
+    // Music adds a soft pressure wave across the current formation.
+    float audioMotion = (uAudioLow * 0.55 + uAudioMid * 0.35) * uMotion;
+    pos.x += sin(aPhase * TAU + uTime * 1.1 + pos.y * 0.8) * 0.03 * audioMotion;
+    pos.y += cos(aPhase * TAU + uTime * 0.9 + pos.x * 0.7) * 0.022 * audioMotion;
+
     // The pointer gently pushes the nearby constellation aside.
     if (uPointerStrength > 0.001) {
       vec3 pointerDelta = pos - uPointer;
@@ -130,7 +143,13 @@ export const mainParticleVertexShader = /* glsl */ `
 
     float formBoost = 1.0 + uFormMorph * 0.2;
     float wishBoost = 1.0 + uWish * 0.32;
-    float size = aSize * twinkle * glow * formBoost * wishBoost;
+    float audioBoost =
+      1.0 +
+      uAudioHigh * 0.34 +
+      uAudioEnergy * 0.22 +
+      uAudioLow * 0.08 +
+      uAudioPeak * 0.5;
+    float size = aSize * twinkle * glow * formBoost * wishBoost * audioBoost;
     gl_PointSize = size * uPixelRatio * (270.0 / max(0.1, -mvPosition.z));
     gl_PointSize = clamp(gl_PointSize, 0.6 * uPixelRatio, 18.0 * uPixelRatio);
 
@@ -138,9 +157,14 @@ export const mainParticleVertexShader = /* glsl */ `
     vColor = aColor * (0.9 + aEdge * 0.5 * uHeartGlow + aEdge * 0.22 * uTreeGlow);
     vColor = mix(vColor, vColor * vec3(0.55, 0.76, 1.32), treeGrade * 0.72);
     vColor *= mix(1.0, 0.86, treeGrade);
+    float vLuma = dot(vColor, vec3(0.299, 0.587, 0.114));
+    vec3 tinted = vec3(vLuma) * uTint * 1.32;
+    vColor = mix(vColor, tinted, uTintMix);
+    vColor *= 1.0 + uAudioHigh * 0.22;
     vAlpha = uOpacity * uIntensity * (0.085 + aEdge * 0.36) * twinkle;
     vAlpha += uOpacity * uIntensity * aEdge * 0.12 * (0.5 + 0.5 * sin(uTime * 3.0 + aPhase * TAU)) * uHeartGlow;
     vAlpha *= (1.0 + uFormMorph * 0.18) * (1.0 + uWish * 0.22);
+    vAlpha *= 1.0 + uAudioHigh * 0.16 + uAudioEnergy * 0.14 + uAudioPeak * 0.3;
     vAlpha = clamp(vAlpha, 0.0, 1.0);
     vSpark = step(0.985, aEdge) * (0.5 + 0.5 * sin(uTime * 2.4 + aPhase * TAU));
   }

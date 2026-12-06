@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { ambientAudio } from '@/audio/AmbientAudio'
 import type { Stage } from '@/config/experience'
 import { resetRuntime, runtime } from '@/scene/runtime'
 import { buildExperienceTimeline } from './buildExperienceTimeline'
@@ -133,6 +134,11 @@ class ExperienceController {
       pitch: runtime.interaction.targetPitch,
       zoom: runtime.interaction.targetZoom,
     }
+  }
+
+  /** Dev-only helper used by the Playwright walkthrough. */
+  getAudioLevels() {
+    return { ...ambientAudio.getLevels() }
   }
 
   /** Dev-only helper used by the Playwright walkthrough. */

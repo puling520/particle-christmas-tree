@@ -3,6 +3,8 @@ export const textParticleVertexShader = /* glsl */ `
   uniform float uOpacity;
   uniform float uPixelRatio;
   uniform float uFormDecor;
+  uniform float uAudioHigh;
+  uniform vec3 uTint;
 
   attribute float aSize;
   attribute float aPhase;
@@ -20,11 +22,13 @@ export const textParticleVertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float twinkle = 0.55 + 0.45 * sin(uTime * 1.8 + aPhase * 6.283);
-    gl_PointSize = aSize * uPixelRatio * (230.0 / max(0.1, -mvPosition.z));
+    float audioBoost = 1.0 + uAudioHigh * 0.4;
+    gl_PointSize = aSize * uPixelRatio * audioBoost * (230.0 / max(0.1, -mvPosition.z));
     gl_PointSize = clamp(gl_PointSize, 0.55 * uPixelRatio, 8.0 * uPixelRatio);
 
-    vColor = aColor;
-    vAlpha = uOpacity * uFormDecor * (0.45 + 0.62 * twinkle);
+    float textLuma = dot(aColor, vec3(0.299, 0.587, 0.114));
+    vColor = mix(aColor, vec3(textLuma) * uTint * 1.3, 0.8);
+    vAlpha = uOpacity * uFormDecor * (0.45 + 0.62 * twinkle) * audioBoost;
   }
 `
 

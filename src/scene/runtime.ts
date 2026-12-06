@@ -22,6 +22,11 @@ export const runtime = {
   gold: { value: 0 },
   sideText: { value: 0 },
   wish: { value: 0 },
+  audioLow: { value: 0 },
+  audioMid: { value: 0 },
+  audioHigh: { value: 0 },
+  audioEnergy: { value: 0 },
+  audioPeak: { value: 0 },
   formMorph: { value: 0 },
   formBlend: { value: 1 },
   formA: { value: 0 },
@@ -44,6 +49,19 @@ export const runtime = {
     x: 0,
     y: 0,
     visible: false,
+  },
+  theme: {
+    tint: new THREE.Color(0xdceaff),
+    tintMix: { value: 0.3 },
+    gold: new THREE.Color(0xffd27a),
+    spiral: new THREE.Color(0xb7ddff).multiplyScalar(1.75),
+    spiralGold: new THREE.Color(0xffd27a).multiplyScalar(1.35),
+    deep: new THREE.Color(0.004, 0.009, 0.025),
+    upper: new THREE.Color(0.006, 0.016, 0.045),
+    nebula: new THREE.Color(0.018, 0.055, 0.14),
+    glow: new THREE.Color(0.018, 0.045, 0.11),
+    violet: new THREE.Color(0.035, 0.01, 0.065),
+    top: new THREE.Color(0xeaf4ff),
   },
   pointerActive: false,
   reducedMotion: false,
@@ -82,6 +100,11 @@ export function resetRuntime() {
   runtime.gold.value = 0
   runtime.sideText.value = 0
   runtime.wish.value = 0
+  runtime.audioLow.value = 0
+  runtime.audioMid.value = 0
+  runtime.audioHigh.value = 0
+  runtime.audioEnergy.value = 0
+  runtime.audioPeak.value = 0
   runtime.formMorph.value = 0
   runtime.formBlend.value = 1
   runtime.formA.value = 0

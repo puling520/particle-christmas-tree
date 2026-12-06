@@ -78,6 +78,8 @@ export function ParticleSideText({ enabled }: ParticleSideTextProps) {
           uOpacity: runtime.sideText,
           uPixelRatio: { value: 1 },
           uFormDecor: runtime.formDecor,
+          uAudioHigh: runtime.audioHigh,
+          uTint: { value: runtime.theme.tint },
         },
         transparent: true,
         blending: THREE.AdditiveBlending,

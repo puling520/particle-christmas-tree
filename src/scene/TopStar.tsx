@@ -23,6 +23,9 @@ export function TopStar() {
           uTime: runtime.time,
           uOpacity: runtime.topStar,
           uWish: runtime.wish,
+          uAudioHigh: runtime.audioHigh,
+          uAudioEnergy: runtime.audioEnergy,
+          uTint: { value: runtime.theme.top },
         },
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -44,7 +47,12 @@ export function TopStar() {
     if (!mesh) return
     mesh.quaternion.copy(camera.quaternion)
     const pulse =
-      1 + Math.sin(runtime.time.value * 1.7) * 0.035 + runtime.wish.value * 0.08
+      1 +
+      Math.sin(runtime.time.value * 1.7) * 0.035 +
+      runtime.wish.value * 0.08 +
+      runtime.audioHigh.value * 0.12 +
+      runtime.audioEnergy.value * 0.08 +
+      runtime.audioPeak.value * 0.14
     mesh.scale.setScalar((portrait ? 3.8 : 5.15) * pulse)
   })
 
