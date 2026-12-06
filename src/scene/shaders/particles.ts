@@ -1,0 +1,149 @@
+export const mainParticleVertexShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uHeart;
+  uniform float uTree;
+  uniform float uOutro;
+  uniform float uHeartGlow;
+  uniform float uTreeGlow;
+  uniform float uOpacity;
+  uniform float uPixelRatio;
+  uniform float uWish;
+  uniform float uIntensity;
+  uniform float uMotion;
+  uniform vec3 uPointer;
+  uniform float uPointerStrength;
+  uniform vec3 uClickOrigin;
+  uniform float uClickStrength;
+
+  attribute vec3 aHeart;
+  attribute vec3 aTree;
+  attribute vec3 aScatter;
+  attribute vec3 aColor;
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aSpeed;
+  attribute float aEdge;
+  attribute float aDelay;
+
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpark;
+
+  const float TAU = 6.28318530718;
+
+  void main() {
+    float heartT = smoothstep(aDelay * 0.28, 0.64 + aDelay * 0.34, uHeart);
+    float treeT = smoothstep(aDelay * 0.28, 0.66 + aDelay * 0.32, uTree);
+    float outroT = smoothstep(0.0, 1.0, uOutro);
+
+    vec3 pos = position;
+    pos = mix(pos, aHeart, heartT);
+
+    // A quiet heartbeat and a living, breathing edge.
+    vec2 heartCenter = vec2(0.0, 0.2);
+    float beat = 1.0 + sin(uTime * 1.55 + 0.5) * 0.012 * heartT * (1.0 - treeT) * uMotion;
+    pos.xy = heartCenter + (pos.xy - heartCenter) * beat;
+    float heartShimmer = sin(uTime * 1.15 + aPhase * TAU + pos.y * 1.7);
+    pos.x += heartShimmer * 0.018 * heartT * (1.0 - treeT) * uMotion;
+    pos.z += cos(uTime * 0.95 + aPhase * TAU) * 0.025 * heartT * uMotion;
+
+    pos = mix(pos, aTree, treeT);
+
+    // Volumetric tree shimmer: more motion at the edges than in the core.
+    float sway = sin(uTime * 0.55 + pos.y * 1.32 + aPhase * TAU) * 0.026 * treeT * uMotion;
+    pos.x += sway;
+    pos.z += cos(uTime * 0.48 + pos.y * 1.08 + aPhase * TAU) * 0.022 * treeT * uMotion;
+    float treeBreathe = 1.0 + sin(uTime * 0.42) * 0.006 * treeT * uMotion;
+    pos.xz *= treeBreathe;
+
+    // A barely perceptible turn makes the spiral branches feel alive.
+    float treeSpin = uTime * 0.035 * treeT * uMotion;
+    float spinCos = cos(treeSpin);
+    float spinSin = sin(treeSpin);
+    pos.xz = mat2(spinCos, -spinSin, spinSin, spinCos) * pos.xz;
+
+    // Wishes send a soft golden ripple through the whole canopy.
+    float wishMotion = mix(0.35, 1.0, uMotion);
+    pos.x += sin(aPhase * TAU + uTime * 1.2) * 0.018 * uWish * treeT * wishMotion;
+    pos.y += cos(aPhase * TAU + uTime * 1.0) * 0.012 * uWish * treeT * wishMotion;
+
+    // Outro: the tree becomes a slowly rising cloud of stardust.
+    vec3 scatterPos = aScatter + vec3(
+      sin(aPhase * TAU + uTime * 0.23),
+      cos(aPhase * TAU + uTime * 0.19),
+      sin(aPhase * TAU * 1.7 + uTime * 0.16)
+    ) * 0.85 * uMotion;
+    pos = mix(pos, scatterPos, outroT);
+
+    // The pointer gently pushes the nearby constellation aside.
+    if (uPointerStrength > 0.001) {
+      vec3 pointerDelta = pos - uPointer;
+      float pointerDistance = length(pointerDelta);
+      float influence = exp(-pointerDistance * pointerDistance * 0.55) * uPointerStrength;
+      pos += normalize(pointerDelta + vec3(0.0001)) * influence * 0.42;
+    }
+
+    // A click sends a short, local ripple through the current shape.
+    if (uClickStrength > 0.001) {
+      vec3 clickDelta = pos - uClickOrigin;
+      float clickDistance = length(clickDelta);
+      float wave = sin(clickDistance * 4.6 - uTime * 9.0);
+      float influence = exp(-clickDistance * clickDistance * 0.22) * uClickStrength;
+      pos += normalize(clickDelta + vec3(0.0001)) * wave * influence * 0.24;
+      pos.y += cos(clickDistance * 3.2 - uTime * 7.0) * influence * 0.08;
+    }
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+
+    float twinkle = 0.72 + 0.28 * sin(uTime * aSpeed + aPhase * TAU);
+    float glow = 1.0 + aEdge * (0.24 + 0.36 * sin(uTime * 1.7 + aPhase * TAU)) * uHeartGlow;
+    glow += aEdge * 0.62 * uTreeGlow * (0.52 + 0.48 * sin(uTime * 2.25 + aPhase * TAU));
+    glow += uWish * 0.55 * aEdge;
+
+    float size = aSize * twinkle * glow;
+    gl_PointSize = size * uPixelRatio * (270.0 / max(0.1, -mvPosition.z));
+    gl_PointSize = clamp(gl_PointSize, 0.6 * uPixelRatio, 18.0 * uPixelRatio);
+
+    float treeGrade = smoothstep(0.0, 1.0, uTree);
+    vColor = aColor * (0.9 + aEdge * 0.5 * uHeartGlow + aEdge * 0.22 * uTreeGlow);
+    vColor = mix(vColor, vColor * vec3(0.55, 0.76, 1.32), treeGrade * 0.72);
+    vColor *= mix(1.0, 0.86, treeGrade);
+    vAlpha = uOpacity * uIntensity * (0.085 + aEdge * 0.36) * twinkle;
+    vAlpha += uOpacity * uIntensity * aEdge * 0.12 * (0.5 + 0.5 * sin(uTime * 3.0 + aPhase * TAU)) * uHeartGlow;
+    vAlpha = clamp(vAlpha, 0.0, 1.0);
+    vSpark = step(0.985, aEdge) * (0.5 + 0.5 * sin(uTime * 2.4 + aPhase * TAU));
+  }
+`
+
+export const mainParticleFragmentShader = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpark;
+
+  void main() {
+    vec2 p = gl_PointCoord - 0.5;
+    float d = length(p);
+    if (d > 0.5) discard;
+
+    float core = smoothstep(0.5, 0.015, d);
+    float halo = pow(core, 2.1);
+    float hot = pow(core, 9.0);
+
+    float spikes = 0.0;
+    if (vSpark > 0.01) {
+      float horizontal = pow(max(0.0, 1.0 - abs(p.y) * 22.0), 3.0) *
+        pow(max(0.0, 1.0 - abs(p.x) * 1.85), 1.5);
+      float vertical = pow(max(0.0, 1.0 - abs(p.x) * 22.0), 3.0) *
+        pow(max(0.0, 1.0 - abs(p.y) * 1.85), 1.5);
+      spikes = (horizontal + vertical) * vSpark;
+    }
+
+    float alpha = (halo * 0.62 + core * 0.38 + spikes * 0.8) * vAlpha;
+    vec3 color = vColor * (0.7 + core * 1.05);
+    color += vec3(0.18, 0.3, 0.52) * hot;
+    color += vec3(0.7, 0.82, 1.0) * spikes * 0.85;
+
+    gl_FragColor = vec4(color, min(alpha, 1.0));
+  }
+`

@@ -1,0 +1,222 @@
+import { useState } from 'react'
+import { experienceController } from '@/animation/ExperienceController'
+import { ambientAudio } from '@/audio/AmbientAudio'
+import { useExperienceSnapshot } from '@/hooks/useExperienceSnapshot'
+import { shareExperience } from '@/lib/share'
+
+function PlayIcon({ paused }: { paused: boolean }) {
+  return paused ? (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="7" y="5" width="3.4" height="14" rx="1" fill="currentColor" />
+      <rect x="13.6" y="5" width="3.4" height="14" rx="1" fill="currentColor" />
+    </svg>
+  )
+}
+
+function ReplayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M5.5 9.2A7.4 7.4 0 1 1 5 13.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.4 4.8v4.9h4.9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ViewIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="3.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
+  )
+}
+
+function SparkIcon({ enabled }: { enabled: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 3.4 13.6 9l5.6 1.6-5.6 1.6L12 17.8l-1.6-5.6L4.8 10.6 10.4 9 12 3.4Z"
+        fill="currentColor"
+        opacity={enabled ? 1 : 0.45}
+      />
+      <circle cx="18.4" cy="5.4" r="1.1" fill="currentColor" opacity="0.7" />
+    </svg>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 15V3.8m0 0L8.5 7.3M12 3.8l3.5 3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 11.4v7.1c0 .8.7 1.5 1.5 1.5h9c.8 0 1.5-.7 1.5-1.5v-7.1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function SoundIcon({ enabled }: { enabled: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M5.2 9.4h3.2l4-3.2v11.6l-4-3.2H5.2V9.4Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {enabled ? (
+        <>
+          <path
+            d="M15.4 8.8a4.2 4.2 0 0 1 0 6.4M17.8 6.5a7.4 7.4 0 0 1 0 11"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <path
+          d="m16 9 4 4m0-4-4 4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  )
+}
+
+export function ExperienceControls() {
+  const { started, paused, finished, interactionEnabled } = useExperienceSnapshot()
+  const [audioEnabled, setAudioEnabled] = useState(ambientAudio.isEnabled)
+  const [audioBusy, setAudioBusy] = useState(false)
+
+  if (!started) return null
+
+  const playLabel = finished ? '重新播放' : paused ? '继续播放' : '暂停播放'
+
+  return (
+    <div className="controls" role="group" aria-label="播放与场景控制">
+      <button
+        type="button"
+        className="control-button"
+        onClick={() => experienceController.togglePlayback()}
+        aria-label={`${playLabel}（空格）`}
+        title={playLabel}
+        data-tooltip={playLabel}
+      >
+        <PlayIcon paused={paused || finished} />
+      </button>
+
+      <button
+        type="button"
+        className="control-button"
+        onClick={() => experienceController.restart()}
+        aria-label="重新播放（R）"
+        title="重新播放"
+        data-tooltip="重新播放"
+      >
+        <ReplayIcon />
+      </button>
+
+      <button
+        type="button"
+        className={`control-button ${interactionEnabled ? 'is-active' : ''}`}
+        onClick={() => experienceController.toggleInteraction()}
+        aria-label={interactionEnabled ? '关闭粒子交互' : '开启粒子交互'}
+        aria-pressed={interactionEnabled}
+        title={interactionEnabled ? '关闭粒子交互' : '开启粒子交互'}
+        data-tooltip={interactionEnabled ? '关闭交互' : '开启交互'}
+      >
+        <SparkIcon enabled={interactionEnabled} />
+      </button>
+
+      <button
+        type="button"
+        className="control-button"
+        onClick={() => experienceController.resetView()}
+        aria-label="重置视角"
+        title="重置视角"
+        data-tooltip="重置视角"
+      >
+        <ViewIcon />
+      </button>
+
+      <button
+        type="button"
+        className="control-button"
+        onClick={() => void shareExperience()}
+        aria-label="分享链接"
+        title="分享链接"
+        data-tooltip="分享链接"
+      >
+        <ShareIcon />
+      </button>
+
+      <button
+        type="button"
+        className={`control-button ${audioEnabled ? 'is-active' : ''}`}
+        onClick={async () => {
+          if (audioBusy) return
+          setAudioBusy(true)
+          try {
+            const enabled = await ambientAudio.toggle()
+            setAudioEnabled(enabled)
+          } finally {
+            setAudioBusy(false)
+          }
+        }}
+        aria-label={audioEnabled ? '关闭声音' : '开启声音'}
+        aria-pressed={audioEnabled}
+        title={audioEnabled ? '关闭声音' : '开启声音'}
+        data-tooltip={audioEnabled ? '关闭声音' : '开启声音'}
+        disabled={audioBusy}
+      >
+        <SoundIcon enabled={audioEnabled} />
+      </button>
+    </div>
+  )
+}

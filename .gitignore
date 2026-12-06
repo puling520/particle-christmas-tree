@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+blob-report/
+.DS_Store
+Thumbs.db
+
+# The reference video and extracted frames are third-party source material.
+# Keep the agent analysis text in the repo, but do not republish the media.
+reference/reference.mp4
+reference/analysis/*.jpg
+reference/analysis/*.png

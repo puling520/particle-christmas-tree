@@ -1,0 +1,271 @@
+import { expect, test, type Page } from '@playwright/test'
+
+declare global {
+  interface Window {
+    __CHRISTMAS_TREE__: {
+      start: () => void
+      restart: () => void
+      setSpeed: (speed: number) => void
+      seek: (seconds: number) => void
+      getSnapshot: () => {
+        stage: string
+        started: boolean
+        finished: boolean
+        paused: boolean
+        interactionEnabled: boolean
+      }
+      getView: () => { yaw: number; pitch: number; zoom: number }
+    }
+  }
+}
+
+const collectPageErrors = (page: Page) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+async function openExperience(page: Page) {
+  await page.goto('/')
+  await expect(page.locator('main')).toHaveAttribute('data-ready', 'true', {
+    timeout: 20_000,
+  })
+  await expect(page.locator('.start-screen')).toBeVisible()
+}
+
+test('opening screen begins the seven-act animation', async ({ page }) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await expect(page.getByText('为你点亮一棵圣诞树')).toBeVisible()
+
+  await page.locator('.start-screen').click()
+  await page.evaluate(() => window.__CHRISTMAS_TREE__.setSpeed(3))
+
+  await expect(page.locator('main')).toHaveAttribute('data-started', 'true')
+  await expect(page.locator('main')).toHaveAttribute(
+    'data-stage',
+    'HEART_FORMATION',
+    { timeout: 5_000 },
+  )
+  await expect(page.locator('.start-screen')).toHaveClass(/is-hidden/)
+
+  expect(errors).toEqual([])
+})
+
+test('all acts play through to the blessing and replay', async ({ page }, testInfo) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+  await page.evaluate(() => window.__CHRISTMAS_TREE__.setSpeed(3))
+
+  const main = page.locator('main')
+  await expect(main).toHaveAttribute('data-stage', 'HEART_FORMATION', {
+    timeout: 5_000,
+  })
+  await expect(main).toHaveAttribute('data-stage', 'HEART_HOLD', {
+    timeout: 5_000,
+  })
+  await expect(main).toHaveAttribute('data-stage', 'TREE_TRANSFORMATION', {
+    timeout: 6_000,
+  })
+  await expect(main).toHaveAttribute('data-stage', 'TREE_REVEAL', {
+    timeout: 6_000,
+  })
+  await expect(main).toHaveAttribute('data-stage', 'DECORATION', {
+    timeout: 6_000,
+  })
+  await expect(page.locator('.merry-christmas')).toBeVisible()
+
+  await expect(main).toHaveAttribute('data-stage', 'OUTRO', {
+    timeout: 8_000,
+  })
+  await expect(page.locator('.outro-copy')).toBeVisible({ timeout: 8_000 })
+  await page.waitForTimeout(1_700)
+  await expect(page.getByRole('button', { name: /再看一次/ })).toBeVisible()
+  const endingShot = testInfo.outputPath('ending.png')
+  await page.screenshot({ path: endingShot })
+  await testInfo.attach('ending', { path: endingShot, contentType: 'image/png' })
+
+  await page.getByRole('button', { name: /再看一次/ }).click()
+  await expect(main).toHaveAttribute('data-stage', 'INTRO', { timeout: 3_000 })
+
+  expect(errors).toEqual([])
+})
+
+test('clicking the tree during the decoration makes a wish', async ({ page }) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+  await page.evaluate(() => {
+    window.__CHRISTMAS_TREE__.setSpeed(1)
+    window.__CHRISTMAS_TREE__.seek(17.2)
+  })
+
+  await expect(page.locator('main')).toHaveAttribute('data-stage', 'DECORATION')
+  await page.locator('canvas').click({ position: { x: 640, y: 320 } })
+
+  const toast = page.locator('.wish-toast')
+  await expect(toast).toBeVisible()
+  await expect
+    .poll(async () => Number(await toast.evaluate((node) => getComputedStyle(node).opacity)))
+    .toBeGreaterThan(0.35)
+
+  expect(errors).toEqual([])
+})
+
+test('playback, interaction, view and sound controls work', async ({ page }) => {
+  const errors = collectPageErrors(page)
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+
+  const main = page.locator('main')
+  await expect(page.getByRole('button', { name: /暂停播放/ })).toBeVisible()
+
+  await page.getByRole('button', { name: /暂停播放/ }).click()
+  await expect(main).toHaveAttribute('data-paused', 'true')
+  await expect(page.getByText(/已暂停/)).toBeVisible()
+  await page.getByRole('button', { name: /继续播放/ }).click()
+  await expect(main).toHaveAttribute('data-paused', 'false')
+
+  await page.getByRole('button', { name: '关闭粒子交互' }).click()
+  await expect(main).toHaveAttribute('data-interaction', 'false')
+  await expect(
+    page.getByRole('button', { name: '开启粒子交互' }),
+  ).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: '开启粒子交互' }).click()
+  await expect(main).toHaveAttribute('data-interaction', 'true')
+
+  const sound = page.getByRole('button', { name: '开启声音' })
+  if (await page.evaluate(() => typeof AudioContext !== 'undefined')) {
+    await sound.click()
+    await expect(
+      page.getByRole('button', { name: '关闭声音' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: '关闭声音' }).click()
+    await expect(
+      page.getByRole('button', { name: '开启声音' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+  }
+
+  const canvas = page.locator('canvas')
+  const box = await canvas.boundingBox()
+  expect(box).not.toBeNull()
+  if (box) {
+    const centerX = box.x + box.width / 2
+    const centerY = box.y + box.height / 2
+    await page.mouse.move(centerX - 90, centerY)
+    await page.mouse.down()
+    await page.mouse.move(centerX + 90, centerY, { steps: 8 })
+    await page.mouse.up()
+    await expect
+      .poll(() => page.evaluate(() => window.__CHRISTMAS_TREE__.getView().yaw))
+      .toBeGreaterThan(0.05)
+
+    await page.mouse.move(centerX, centerY)
+    await page.mouse.wheel(0, 180)
+    await expect
+      .poll(() => page.evaluate(() => window.__CHRISTMAS_TREE__.getView().zoom))
+      .toBeGreaterThan(1.01)
+
+    await page.getByRole('button', { name: '重置视角' }).click()
+    await expect
+      .poll(() => page.evaluate(() => Math.abs(window.__CHRISTMAS_TREE__.getView().yaw)))
+      .toBeLessThan(0.02)
+  }
+
+  expect(errors).toEqual([])
+})
+
+test('sharing copies a clean canonical URL', async ({ page, context }) => {
+  const errors = collectPageErrors(page)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: 'http://127.0.0.1:5173',
+  })
+  await page.bringToFront()
+  await page.goto('/?autostart=1&speed=2')
+  await expect(page.locator('main')).toHaveAttribute('data-ready', 'true', {
+    timeout: 20_000,
+  })
+
+  await page.getByRole('button', { name: '分享链接' }).click()
+  const toast = page.locator('.share-toast')
+  await expect(toast).toHaveText('链接已复制')
+  await expect(toast).toHaveClass(/is-visible/)
+
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toContain('127.0.0.1:5173')
+  expect(copied).not.toContain('?')
+  expect(copied).not.toContain('#')
+
+  const ogImage = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute('content')
+  expect(ogImage).toContain('/og-image.jpg')
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(1)
+
+  expect(errors).toEqual([])
+})
+
+test('respects prefers-reduced-motion', async ({ page }) => {
+  const errors = collectPageErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openExperience(page)
+  await expect(page.locator('main')).toHaveAttribute(
+    'data-reduced-motion',
+    'true',
+  )
+  await page.locator('.start-screen').click()
+  await expect(page.locator('main')).toHaveAttribute('data-started', 'true')
+  expect(errors).toEqual([])
+})
+
+test('shows a graceful fallback when WebGL2 is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      contextId: string,
+      ...args: unknown[]
+    ) {
+      if (contextId === 'webgl2' || contextId === 'webgl') return null
+      return original.call(this, contextId, ...args)
+    } as typeof original
+  })
+
+  await page.goto('/')
+  await expect(page.getByText('无法点亮这棵树')).toBeVisible()
+  await expect(page.getByRole('button', { name: '重新加载' })).toBeVisible()
+})
+
+test('portrait layout keeps the scene inside the viewport', async ({ page }, testInfo) => {
+  const errors = collectPageErrors(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openExperience(page)
+  await page.locator('.start-screen').click()
+  await page.evaluate(() => {
+    window.__CHRISTMAS_TREE__.setSpeed(1)
+    window.__CHRISTMAS_TREE__.seek(7.6)
+  })
+  await page.waitForTimeout(1_200)
+  const heartShot = testInfo.outputPath('mobile-heart.png')
+  await page.screenshot({ path: heartShot })
+  await testInfo.attach('mobile-heart', { path: heartShot, contentType: 'image/png' })
+
+  await page.evaluate(() => window.__CHRISTMAS_TREE__.seek(18.4))
+  await page.waitForTimeout(1_800)
+  const decorationShot = testInfo.outputPath('mobile-decoration.png')
+  await page.screenshot({ path: decorationShot })
+  await testInfo.attach('mobile-decoration', {
+    path: decorationShot,
+    contentType: 'image/png',
+  })
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+  expect(errors).toEqual([])
+})

@@ -1,0 +1,18 @@
+{
+  "name": "为你点亮一棵圣诞树",
+  "short_name": "Particle Christmas",
+  "description": "一棵由实时粒子与星光组成的圣诞树。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#02050d",
+  "theme_color": "#02050d",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
