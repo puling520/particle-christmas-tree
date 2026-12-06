@@ -67,7 +67,9 @@
 - [x] README、`.env.example`、`.gitignore` 完整。
 - [x] 本地预览生产构建。
 - [x] 部署配置：Vercel / Netlify / Cloudflare Pages / GitHub Pages。
-- [x] 部署方案说明（见 README；未公开发布）。
+- [x] 已发布到 GitHub Pages：<https://puling520.github.io/particle-christmas-tree/>
+- [x] 公网源码仓库：<https://github.com/puling520/particle-christmas-tree>
+- [x] 部署方案说明（见 README）。
 - [x] 已知问题和性能数据记录。
 
 ## 实际验收命令与结果
@@ -77,6 +79,7 @@
 | `npm run lint` | 通过，0 error / 0 warning |
 | `npm run build` | 通过，`dist/` 生成成功 |
 | `npx playwright test` | 8 passed（桌面、移动、控制、音频、分享、重播、WebGL fallback、reduced-motion） |
+| GitHub Actions `Deploy to GitHub Pages` | 成功，线上站点可访问 |
 | `npm run preview` + 浏览器检查 | 生产构建可加载，无控制台错误 |
 | 性能采样 | RTX 5060 / Chrome headless：1920×1080 与 390×844@2x 均约 240 rAF/s，最差帧约 5.1 ms（无头环境不锁垂直同步，数值用于回归对比，不代表真实显示器结果） |
 
@@ -88,7 +91,7 @@
 4. 依赖 WebGL2；不支持时会显示可访问的 fallback 页面。
 5. Playwright 默认使用本机 Chrome（`channel: 'chrome'`）。
 6. 实际移动机型的帧率尚未在真实手机上采样；当前使用 Chrome 无头环境与自动降级策略。
-7. 公网托管配置已准备，但未在未授权的情况下实际发布；部署需要用户的托管账号。
+7. GitHub Pages 站点为公开站点；参考视频与提取帧因第三方版权原因未提交到公开仓库。
 
 ## 截图
 

@@ -2,6 +2,9 @@
 
 一个使用实时 WebGL 渲染的交互式粒子圣诞树。参考视频中的效果被拆解为七个连续动画阶段，由同一套 GPU 粒子系统在爱心、圣诞树与结尾星尘之间连续形变，而不是切换模型或播放预渲染视频。
 
+**在线体验：** <https://puling520.github.io/particle-christmas-tree/>  
+**源码仓库：** <https://github.com/puling520/particle-christmas-tree>
+
 ![Decoration stage](docs/decoration.png)
 
 | 爱心形成 | 圣诞树 | 结尾祝福 |
@@ -286,7 +289,13 @@ GitHub Pages 使用步骤：
 3. 推送后 workflow 会自动设置 `VITE_BASE` 和 `VITE_SITE_URL` 并部署。
 4. 若使用自定义域名，把 `VITE_SITE_URL` 改成自定义域名。
 
-部署后建议用社交平台的预览调试工具确认 `og:image` 可以访问。本次开发未执行任何公开发布操作；公网部署需要你的托管账号授权。
+当前线上版本即通过该 workflow 部署：
+
+- 站点：<https://puling520.github.io/particle-christmas-tree/>
+- 仓库：<https://github.com/puling520/particle-christmas-tree>
+- GitHub Actions 最近一次部署：成功
+
+部署后建议用社交平台的预览调试工具确认 `og:image` 可以访问。
 
 ## 验证记录
 
@@ -306,6 +315,7 @@ GitHub Pages 使用步骤：
 - `npm run lint`：通过，0 error / 0 warning
 - `npm run build`：通过
 - `npm run preview`：生产构建实际加载，控制台无错误
+- GitHub Pages 线上版：Canvas 初始化、`data-ready`、分享按钮复制正确 URL、OG 图片绝对地址和控制台检查均通过
 - 截图：`docs/`、`reference/analysis/`
 - 任务状态与已知限制：`TASKS.md`
 
@@ -316,7 +326,7 @@ GitHub Pages 使用步骤：
 - 移动端支持单指拖动与点击；双指缩放未实现（规格中为可选）。
 - 依赖 WebGL2；不支持时显示 fallback。
 - 真实移动设备上的帧率仍需在目标机型上采样。
-- 公网部署配置已准备，但未在未授权的情况下发布到任何托管平台。
+- GitHub Pages 站点是公开的；参考视频与提取帧因第三方版权原因未提交到公开仓库。
 
 ## 说明
 
